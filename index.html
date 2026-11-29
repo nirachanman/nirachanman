@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#007bff">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>🟩ﾆﾗﾁｬﾝﾏﾝＨＰ</title>
+<title>🌐ﾆﾗﾁｬﾝﾏﾝ⭐</title>
 <!-- スマホ・PC両対応のドラッグ＆ドロップライブラリ -->
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 <style>
@@ -16,17 +16,53 @@
     --bg-color: #cfd2d6;
     --card-bg: #f8f9fa;
     --section-bg: rgba(255, 255, 255, 0.45);
+    --section-border: rgba(255, 255, 255, 0.6);
+    --section-hover: rgba(255, 255, 255, 0.5);
+    --empty-bg: rgba(255, 255, 255, 0.25);
+    --badge-bg: rgba(255, 255, 255, 0.8);
+    --input-bg: #ffffff;
+    --header-color: #111111;
     --text-color: #212529;
     --text-muted: #6c757d;
     --border-color: #adb2b8;
+    --btn-hover-bg: #e2e6ea;
+    --action-btn-bg: rgba(0, 0, 0, 0.12);
+    --action-btn-color: #333333;
 
-    /* 系統別テーマカラー（6色） */
-    --c-green: #2e7d32;   --c-green-bg: #e8f5e9;   --c-green-bd: #c8e6c9;
-    --c-blue: #0277bd;    --c-blue-bg: #e1f5fe;    --c-blue-bd: #b3e5fc;
-    --c-purple: #6a1b9a;  --c-purple-bg: #f3e5f5;  --c-purple-bd: #e1bee7;
-    --c-orange: #d84315;  --c-orange-bg: #fbe9e7;  --c-orange-bd: #ffccbc;
-    --c-teal: #00695c;    --c-teal-bg: #e0f2f1;    --c-teal-bd: #b2dfdb;
-    --c-slate: #37474f;   --c-slate-bg: #eceff1;   --c-slate-bd: #cfd8dc;
+    /* 系統別テーマカラー（ライトモード・6色） */
+    --c-green: #2e7d32;   --c-green-bg: #e8f5e9;   --c-green-bd: #c8e6c9;   --c-green-hover-txt: #ffffff;
+    --c-blue: #0277bd;    --c-blue-bg: #e1f5fe;    --c-blue-bd: #b3e5fc;    --c-blue-hover-txt: #ffffff;
+    --c-purple: #6a1b9a;  --c-purple-bg: #f3e5f5;  --c-purple-bd: #e1bee7;  --c-purple-hover-txt: #ffffff;
+    --c-orange: #d84315;  --c-orange-bg: #fbe9e7;  --c-orange-bd: #ffccbc;  --c-orange-hover-txt: #ffffff;
+    --c-teal: #00695c;    --c-teal-bg: #e0f2f1;    --c-teal-bd: #b2dfdb;    --c-teal-hover-txt: #ffffff;
+    --c-slate: #37474f;   --c-slate-bg: #eceff1;   --c-slate-bd: #cfd8dc;   --c-slate-hover-txt: #ffffff;
+  }
+
+  /* ナイトモード（ダークテーマ）変数定義 */
+  body.dark-mode {
+    --bg-color: #121417;
+    --card-bg: #1e2126;
+    --section-bg: rgba(30, 33, 38, 0.72);
+    --section-border: rgba(255, 255, 255, 0.08);
+    --section-hover: rgba(255, 255, 255, 0.06);
+    --empty-bg: rgba(255, 255, 255, 0.03);
+    --badge-bg: rgba(18, 20, 23, 0.85);
+    --input-bg: #14171a;
+    --header-color: #f1f3f5;
+    --text-color: #e9ecef;
+    --text-muted: #9aa0a6;
+    --border-color: #343a40;
+    --btn-hover-bg: #2c3036;
+    --action-btn-bg: rgba(255, 255, 255, 0.14);
+    --action-btn-color: #e9ecef;
+
+    /* 系統別テーマカラー（ナイトモード最適化・6色） */
+    --c-green: #66bb6a;   --c-green-bg: #182b1c;   --c-green-bd: #2e5934;   --c-green-hover-txt: #111111;
+    --c-blue: #4fc3f7;    --c-blue-bg: #152836;    --c-blue-bd: #244b66;    --c-blue-hover-txt: #111111;
+    --c-purple: #ce93d8;  --c-purple-bg: #28192e;  --c-purple-bd: #4e2f59;  --c-purple-hover-txt: #111111;
+    --c-orange: #ff8a65;  --c-orange-bg: #2e1b16;  --c-orange-bd: #5e3429;  --c-orange-hover-txt: #111111;
+    --c-teal: #4db6ac;    --c-teal-bg: #152927;    --c-teal-bd: #254d49;    --c-teal-hover-txt: #111111;
+    --c-slate: #b0bec5;   --c-slate-bg: #22272b;   --c-slate-bd: #3d464d;   --c-slate-hover-txt: #111111;
   }
 
   * {
@@ -41,6 +77,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
     padding: 16px 10px 40px;
+    transition: background-color 0.25s, color 0.25s;
   }
 
   #outer {
@@ -56,7 +93,7 @@
   header h1 {
     font-size: 1.75rem;
     font-weight: 700;
-    color: #111111;
+    color: var(--header-color);
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -93,7 +130,7 @@
 
   .sync-status.syncing { color: var(--c-blue); border-color: var(--c-blue); }
   .sync-status.synced  { color: var(--c-green); border-color: var(--c-green); }
-  .sync-status.error   { color: #dc3545; border-color: #dc3545; }
+  .sync-status.error   { color: #ef5350; border-color: #ef5350; }
 
   .ctrl-btn {
     background-color: var(--card-bg);
@@ -108,24 +145,20 @@
   }
 
   .ctrl-btn:hover {
-    background-color: #e2e6ea;
+    background-color: var(--btn-hover-bg);
   }
 
   /* 管理ボタン表示ON時のトグルボタンスタイル */
   .ctrl-btn.manage-active {
     background-color: var(--c-slate);
-    color: #fff;
+    color: var(--c-slate-hover-txt);
     border-color: var(--c-slate);
   }
 
-  .ctrl-btn.manage-active:hover {
-    background-color: #263238;
-  }
-
   .ctrl-btn.add-mode {
-    background-color: var(--c-green);
+    background-color: #2e7d32;
     color: #fff;
-    border-color: var(--c-green);
+    border-color: #2e7d32;
   }
 
   .ctrl-btn.add-mode:hover {
@@ -133,9 +166,9 @@
   }
 
   .ctrl-btn.edit-mode {
-    background-color: var(--c-blue);
+    background-color: #0277bd;
     color: #fff;
-    border-color: var(--c-blue);
+    border-color: #0277bd;
   }
 
   .ctrl-btn.edit-mode:hover {
@@ -167,7 +200,7 @@
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 20px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.18);
   }
 
   .add-form-container.open {
@@ -210,7 +243,7 @@
     border: 1px solid var(--border-color);
     border-radius: 6px;
     font-size: 0.95rem;
-    background-color: #fff;
+    background-color: var(--input-bg);
     color: var(--text-color);
   }
 
@@ -229,11 +262,11 @@
   /* ジャンルブロック（アコーディオン対応） */
   .genre-block {
     background-color: var(--section-bg);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--section-border);
     border-radius: 14px;
     padding: 10px 12px;
     margin-bottom: 14px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
 
   .section-header {
@@ -248,7 +281,7 @@
   }
 
   .section-header:hover {
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: var(--section-hover);
   }
 
   h2.section-title {
@@ -256,7 +289,7 @@
     font-weight: 700;
     padding-left: 10px;
     border-left: 5px solid var(--c-green);
-    color: #111111;
+    color: var(--header-color);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -271,12 +304,13 @@
   }
 
   .tile-count {
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: var(--badge-bg);
     border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 1px 8px;
     font-weight: 600;
     font-size: 0.75rem;
+    color: var(--text-color);
   }
 
   .chevron {
@@ -306,7 +340,7 @@
 
   .tile-grid:empty {
     border: 1px dashed var(--border-color);
-    background-color: rgba(255, 255, 255, 0.25);
+    background-color: var(--empty-bg);
   }
 
   /* タイル（カード）のスタイル */
@@ -314,10 +348,10 @@
     background-color: var(--card-bg);
     border-radius: 12px;
     overflow: hidden;
-    transition: box-shadow 0.2s;
+    transition: box-shadow 0.2s, background-color 0.25s;
     border: 1px solid var(--border-color);
     position: relative;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
     cursor: grab;
     user-select: none;
   }
@@ -337,7 +371,6 @@
     z-index: 10;
   }
 
-  /* bodyに show-tile-actions クラスが付いているときだけ表示 */
   body.show-tile-actions .tile-actions {
     display: flex;
   }
@@ -346,8 +379,8 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.12);
-    color: #333;
+    background-color: var(--action-btn-bg);
+    color: var(--action-btn-color);
     border: none;
     font-size: 0.8rem;
     line-height: 1;
@@ -359,7 +392,7 @@
   }
 
   .edit-tile-btn:hover {
-    background-color: var(--c-blue);
+    background-color: #0277bd;
     color: #fff;
   }
 
@@ -371,12 +404,12 @@
   /* ドラッグ中のスタイル */
   .sortable-ghost {
     opacity: 0.4;
-    background-color: #e9ecef;
+    background-color: var(--btn-hover-bg);
     border: 2px dashed var(--text-muted);
   }
 
   .sortable-drag {
-    box-shadow: 0 12px 24px rgba(0,0,0,0.2) !important;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.3) !important;
     transform: scale(1.02) !important;
     z-index: 1000;
   }
@@ -384,7 +417,7 @@
   @media (min-width: 768px) {
     .tile:hover {
       transform: none;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.16);
     }
   }
 
@@ -398,7 +431,6 @@
     transition: padding-top 0.15s;
   }
 
-  /* 管理ボタン表示ON時はボタンと重ならないよう上部余白を広げる */
   body.show-tile-actions .tile a {
     padding-top: 28px;
   }
@@ -414,7 +446,7 @@
     width: 100%;
     max-width: 340px;
     margin: 0 auto 8px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
     transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
     pointer-events: none;
   }
@@ -432,37 +464,37 @@
   .theme-green .section-title { border-left-color: var(--c-green); }
   .theme-green .tile-btn { background-color: var(--c-green-bg); color: var(--c-green); border: 1px solid var(--c-green-bd); }
   @media (min-width: 768px) {
-    .theme-green .tile:hover .tile-btn { background-color: var(--c-green); color: #fff; border-color: var(--c-green); }
+    .theme-green .tile:hover .tile-btn { background-color: var(--c-green); color: var(--c-green-hover-txt); border-color: var(--c-green); }
   }
 
   .theme-blue .section-title { border-left-color: var(--c-blue); }
   .theme-blue .tile-btn { background-color: var(--c-blue-bg); color: var(--c-blue); border: 1px solid var(--c-blue-bd); }
   @media (min-width: 768px) {
-    .theme-blue .tile:hover .tile-btn { background-color: var(--c-blue); color: #fff; border-color: var(--c-blue); }
+    .theme-blue .tile:hover .tile-btn { background-color: var(--c-blue); color: var(--c-blue-hover-txt); border-color: var(--c-blue); }
   }
 
   .theme-purple .section-title { border-left-color: var(--c-purple); }
   .theme-purple .tile-btn { background-color: var(--c-purple-bg); color: var(--c-purple); border: 1px solid var(--c-purple-bd); }
   @media (min-width: 768px) {
-    .theme-purple .tile:hover .tile-btn { background-color: var(--c-purple); color: #fff; border-color: var(--c-purple); }
+    .theme-purple .tile:hover .tile-btn { background-color: var(--c-purple); color: var(--c-purple-hover-txt); border-color: var(--c-purple); }
   }
 
   .theme-orange .section-title { border-left-color: var(--c-orange); }
   .theme-orange .tile-btn { background-color: var(--c-orange-bg); color: var(--c-orange); border: 1px solid var(--c-orange-bd); }
   @media (min-width: 768px) {
-    .theme-orange .tile:hover .tile-btn { background-color: var(--c-orange); color: #fff; border-color: var(--c-orange); }
+    .theme-orange .tile:hover .tile-btn { background-color: var(--c-orange); color: var(--c-orange-hover-txt); border-color: var(--c-orange); }
   }
 
   .theme-teal .section-title { border-left-color: var(--c-teal); }
   .theme-teal .tile-btn { background-color: var(--c-teal-bg); color: var(--c-teal); border: 1px solid var(--c-teal-bd); }
   @media (min-width: 768px) {
-    .theme-teal .tile:hover .tile-btn { background-color: var(--c-teal); color: #fff; border-color: var(--c-teal); }
+    .theme-teal .tile:hover .tile-btn { background-color: var(--c-teal); color: var(--c-teal-hover-txt); border-color: var(--c-teal); }
   }
 
   .theme-slate .section-title { border-left-color: var(--c-slate); }
   .theme-slate .tile-btn { background-color: var(--c-slate-bg); color: var(--c-slate); border: 1px solid var(--c-slate-bd); }
   @media (min-width: 768px) {
-    .theme-slate .tile:hover .tile-btn { background-color: var(--c-slate); color: #fff; border-color: var(--c-slate); }
+    .theme-slate .tile:hover .tile-btn { background-color: var(--c-slate); color: var(--c-slate-hover-txt); border-color: var(--c-slate); }
   }
 
   footer {
@@ -487,7 +519,7 @@
     background-color: var(--card-bg);
     border-radius: 50%;
     border: 1px solid var(--border-color);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
   }
 
   #pagetop svg path {
@@ -507,12 +539,13 @@
 <div id="outer">
 
   <header>
-    <h1>🟩ﾆﾗﾁｬﾝﾏﾝＨＰ</h1>
+    <h1>🌐ﾆﾗﾁｬﾝﾏﾝ⭐</h1>
   </header>
 
   <div class="top-bar">
     <div id="sync-status" class="sync-status">☁️ 同期待機中</div>
     <div class="top-actions">
+      <button id="toggle-theme-btn" class="ctrl-btn" title="ライトモード / ナイトモードの切り替え">🌙 ナイト</button>
       <button id="toggle-manage-btn" class="ctrl-btn" title="タイルの編集(✎)・削除(×)ボタンの表示切替">⚙️ 編集・削除: OFF</button>
       <button id="toggle-all-btn" class="ctrl-btn" title="全ジャンルの開閉を切り替え">↕️ 全開閉</button>
       <button id="toggle-add-form-btn" class="ctrl-btn add-mode">➕ タイルを追加</button>
@@ -755,9 +788,11 @@
       const CUSTOM_TILES_KEY = 'customTiles_17genres_clean';
       const COLLAPSED_KEY = 'collapsedGenres_17genres_clean';
       const MANAGE_MODE_KEY = 'manageButtonsVisible_17genres';
+      const THEME_MODE_KEY = 'themeMode_17genres';
       const syncStatusEl = document.getElementById('sync-status');
       const emptyGuideEl = document.getElementById('empty-guide');
       const toggleManageBtn = document.getElementById('toggle-manage-btn');
+      const toggleThemeBtn = document.getElementById('toggle-theme-btn');
       let isDragging = false;
 
       // フォーム関連要素
@@ -768,6 +803,29 @@
       const addForm = document.getElementById('add-tile-form');
       const editingIdInput = document.getElementById('editing-tile-id');
       const submitTileBtn = document.getElementById('submit-tile-btn');
+
+      // ナイトモード（ダークテーマ）制御
+      const setDarkMode = (isDark) => {
+        if (isDark) {
+          document.body.classList.add('dark-mode');
+          toggleThemeBtn.textContent = '☀️ ライト';
+        } else {
+          document.body.classList.remove('dark-mode');
+          toggleThemeBtn.textContent = '🌙 ナイト';
+        }
+        localStorage.setItem(THEME_MODE_KEY, isDark ? 'dark' : 'light');
+      };
+
+      const savedTheme = localStorage.getItem(THEME_MODE_KEY);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        setDarkMode(true);
+      } else {
+        setDarkMode(false);
+      }
+
+      toggleThemeBtn.addEventListener('click', () => {
+        setDarkMode(!document.body.classList.contains('dark-mode'));
+      });
 
       // 管理ボタン（✎・×）の表示ON/OFF制御
       const setManageMode = (isVisible) => {
@@ -1122,7 +1180,7 @@
         } else {
           closeAndResetForm();
           addSection.classList.add('open');
-          setManageMode(true); // 追加フォームを開いたら編集・削除ボタンも自動でONにする
+          setManageMode(true);
           document.getElementById('tile-title').focus();
         }
       });

@@ -270,15 +270,6 @@
     "createdAt": 1793978534973
   },
   {
-    "id": "3",
-    "title": "Figma",
-    "url": "https://figma.com",
-    "category": "学習|プログラミング",
-    "tag": "UI/UX",
-    "note": "ブラウザで動くリアルタイムデザインツール",
-    "createdAt": 1793978434973
-  },
-  {
     "id": "2",
     "title": "Tailwind CSS",
     "url": "https://tailwindcss.com",
@@ -286,5 +277,14 @@
     "tag": "CSS",
     "note": "ユーティリティファーストのCSSフレームワーク公式",
     "createdAt": 1793978334973
+  },
+  {
+    "id": "3",
+    "title": "Figma",
+    "url": "https://figma.com",
+    "category": "学習|プログラミング",
+    "tag": "UI/UX",
+    "note": "ブラウザで動くリアルタイムデザインツール",
+    "createdAt": 1793978434973
   }
 ]

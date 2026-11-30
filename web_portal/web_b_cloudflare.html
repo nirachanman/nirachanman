@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <title>マイ Webブックマーク (Cloudflare同期版)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -31,7 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
-    html { overflow-y: scroll; /* 常にスクロールバー領域を確保し、ガタつきを防ぐ */ }
+    html { overflow-y: scroll; }
     .custom-scrollbar::-webkit-scrollbar { width: 6px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.4); border-radius: 20px; }
     .dragging { opacity: 0.4; border: 2px dashed #6366f1 !important; }
@@ -53,7 +51,14 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <span id="syncStatus" class="text-xs text-slate-500 dark:text-gray-400 hidden sm:inline">同期待機中...</span>
+        <span id="syncStatus" class="text-xs text-slate-500 dark:text-gray-400 hidden lg:inline">同期待機中...</span>
+
+        <!-- 編集・削除ボタンの表示切替スイッチ -->
+        <button id="editToggleBtn" onclick="toggleEditButtons()" aria-pressed="false" title="編集・削除ボタンの表示切替"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-slate-300/60 dark:hover:bg-gray-700">
+          <i id="editToggleIcon" class="fa-solid fa-eye-slash text-xs"></i>
+          <span id="editToggleLabel" class="hidden sm:inline">操作ボタン: OFF</span>
+        </button>
 
         <!-- バックアップ・復元メニュー -->
         <div class="relative">
@@ -76,7 +81,7 @@
           <span class="hidden sm:inline">追加</span>
         </button>
 
-        <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-gray-300 hover:bg-slate-300/60 dark:hover:bg-gray-800 transition">
+        <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-gray-300 hover:bg-slate-300/60 dark:hover:bg-gray-800 transition" title="テーマ切替">
           <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
         </button>
       </div>
@@ -106,7 +111,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 id="activeCategoryTitle" class="text-lg font-bold text-slate-800 dark:text-white">情報</h2>
-          <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">ドラッグ＆ドロップで並び替え可能</p>
+          <p id="dragGuideText" class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">操作ボタンONでドラッグ＆ドロップ並び替え可能</p>
         </div>
         <div class="text-sm text-slate-500 dark:text-gray-400" id="resultStats">0 件</div>
       </div>
@@ -183,15 +188,48 @@
     let bookmarks = [];
     let selectedCategory = '情報';
     let searchQuery = '';
+    let showActionButtons = false;
 
     window.onload = async function() {
       if (localStorage.getItem('theme') === 'light') {
         document.documentElement.classList.remove('dark');
         document.getElementById('themeIcon').className = 'fa-solid fa-sun text-base';
       }
+      if (localStorage.getItem('show_action_buttons') === 'true') {
+        showActionButtons = true;
+      }
+      updateEditToggleUI();
       await loadFromCloudflare();
       renderApp();
     };
+
+    function toggleEditButtons() {
+      showActionButtons = !showActionButtons;
+      localStorage.setItem('show_action_buttons', showActionButtons ? 'true' : 'false');
+      updateEditToggleUI();
+      renderBookmarks();
+      showToast(showActionButtons ? '操作ボタン・並び替えを有効にしました' : '操作ボタン・並び替えをOFFにしました');
+    }
+
+    function updateEditToggleUI() {
+      const btn = document.getElementById('editToggleBtn');
+      const icon = document.getElementById('editToggleIcon');
+      const label = document.getElementById('editToggleLabel');
+      const guide = document.getElementById('dragGuideText');
+
+      btn.setAttribute('aria-pressed', showActionButtons ? 'true' : 'false');
+      if (showActionButtons) {
+        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-brand-600 text-white border-brand-600 hover:bg-brand-700 shadow-sm';
+        icon.className = 'fa-solid fa-pen-to-square text-xs';
+        label.innerText = '操作ボタン: ON';
+        if (guide) guide.innerText = 'ドラッグ＆ドロップで並び替え可能';
+      } else {
+        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-slate-300/60 dark:hover:bg-gray-700';
+        icon.className = 'fa-solid fa-eye-slash text-xs';
+        label.innerText = '操作ボタン: OFF';
+        if (guide) guide.innerText = '操作ボタンONでドラッグ＆ドロップ並び替え可能';
+      }
+    }
 
     async function loadFromCloudflare() {
       const status = document.getElementById('syncStatus');
@@ -357,48 +395,72 @@
       emptyState.classList.add('hidden');
       emptyState.classList.remove('flex');
 
+      const canDrag = showActionButtons;
+
       grid.innerHTML = filtered.map(b => {
         const domain = getDomain(b.url);
         const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-        
+        const buttonsHtml = showActionButtons ? `
+          <div class="flex items-center gap-3 shrink-0 ml-2" draggable="false">
+            <button type="button" draggable="false" onclick="event.stopPropagation(); editBookmark('${b.id}')" title="編集"
+              class="p-2 text-slate-600 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 rounded-lg bg-slate-300/60 dark:bg-gray-700/80 hover:bg-slate-300 dark:hover:bg-gray-600 transition">
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
+            <button type="button" draggable="false" onclick="event.stopPropagation(); deleteBookmark('${b.id}')" title="削除"
+              class="p-2 text-slate-600 dark:text-gray-200 hover:text-red-500 rounded-lg bg-slate-300/60 dark:bg-gray-700/80 hover:bg-slate-300 dark:hover:bg-gray-600 transition">
+              <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+          </div>
+        ` : '';
+
         return `
-          <div draggable="true" ondragstart="onDragStart(event, '${b.id}')" ondragover="onDragOver(event)" ondrop="onDrop(event, '${b.id}')" ondragend="onDragEnd(event)"
-               class="group bg-slate-200/50 dark:bg-gray-800 rounded-2xl p-4 border border-slate-300/80 dark:border-gray-700 shadow-sm hover:border-brand-500/50 transition flex flex-col justify-between relative cursor-grab">
-            <a href="${b.url}" target="_blank" rel="noopener noreferrer" class="no-underline block">
-              <div>
-                <div class="flex items-start justify-between gap-3 mb-2">
-                  <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-slate-300/60 dark:bg-gray-700 p-1.5 flex items-center justify-center shrink-0">
-                      <img src="${faviconUrl}" alt="" class="w-5 h-5 object-contain" onerror="this.src='https://placehold.co/32x32/6366f1/ffffff?text=B'">
-                    </div>
-                    <div class="overflow-hidden">
-                      <h3 class="font-semibold text-slate-800 dark:text-white text-sm line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400">${escapeHtml(b.title)}</h3>
-                      <p class="text-xs text-slate-500 dark:text-gray-400 line-clamp-1 leading-normal py-0.3">${domain}</p>
-                    </div>
+          <div ${canDrag ? `draggable="true" ondragstart="onDragStart(event, '${b.id}')" ondragover="onDragOver(event)" ondrop="onDrop(event, '${b.id}')" ondragend="onDragEnd(event)"` : 'draggable="false"'}
+               class="group bg-slate-200/50 dark:bg-gray-800 rounded-2xl p-4 border border-slate-300/80 dark:border-gray-700 shadow-sm hover:border-brand-500/50 transition flex flex-col justify-between relative ${canDrag ? 'cursor-grab' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline flex items-center gap-3 min-w-0 flex-1">
+                  <div class="w-9 h-9 rounded-xl bg-slate-300/60 dark:bg-gray-700 p-1.5 flex items-center justify-center shrink-0">
+                    <img src="${faviconUrl}" alt="" draggable="false" class="w-5 h-5 object-contain" onerror="this.src='https://placehold.co/32x32/6366f1/ffffff?text=B'">
                   </div>
-                  <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition z-10">
-                    <button onclick="event.preventDefault(); event.stopPropagation(); editBookmark('${b.id}')" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-300/60 dark:hover:bg-gray-700"><i class="fa-solid fa-pen text-xs"></i></button>
-                    <button onclick="event.preventDefault(); event.stopPropagation(); deleteBookmark('${b.id}')" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-slate-300/60 dark:hover:bg-gray-700"><i class="fa-solid fa-trash text-xs"></i></button>
+                  <div class="overflow-hidden min-w-0">
+                    <h3 class="font-semibold text-slate-800 dark:text-white text-sm line-clamp-1 group-hover:text-brand-600 dark:group-hover:text-brand-400">${escapeHtml(b.title)}</h3>
+                    <p class="text-xs text-slate-500 dark:text-gray-400 line-clamp-1 leading-normal py-0.5">${domain}</p>
                   </div>
-                </div>
-                ${b.note ? `<p class="text-xs text-slate-600 dark:text-gray-300 my-2 line-clamp-2">${escapeHtml(b.note)}</p>` : ''}
+                </a>
+                ${buttonsHtml}
               </div>
-            </a>
+              ${b.note ? `<a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline block"><p class="text-xs text-slate-600 dark:text-gray-300 my-2 line-clamp-2">${escapeHtml(b.note)}</p></a>` : ''}
+            </div>
             <div class="pt-3 mt-2 border-t border-slate-300/60 dark:border-gray-700/50 flex items-center justify-between">
               <span class="text-[11px] font-medium bg-slate-300/60 dark:bg-gray-700 text-slate-600 dark:text-gray-300 px-2 py-0.5 rounded-md">${b.category}</span>
-              <a href="${b.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">開く <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
+              <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">開く <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
             </div>
           </div>
         `;
       }).join('');
     }
 
+    let draggedCardEl = null;
     let draggedId = null;
-    function onDragStart(e, id) { draggedId = id; e.target.classList.add('dragging'); }
-    function onDragOver(e) { e.preventDefault(); }
-    function onDrop(e, targetId) {
+    function onDragStart(e, id) {
+      if (!showActionButtons) { e.preventDefault(); return; }
+      draggedId = id;
+      draggedCardEl = e.currentTarget;
+      draggedCardEl.classList.add('dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', id);
+      }
+    }
+    function onDragOver(e) {
+      if (!showActionButtons) return;
       e.preventDefault();
-      if (draggedId === targetId) return;
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    }
+    function onDrop(e, targetId) {
+      if (!showActionButtons) return;
+      e.preventDefault();
+      if (!draggedId || draggedId === targetId) return;
       const oldIndex = bookmarks.findIndex(b => b.id === draggedId);
       const newIndex = bookmarks.findIndex(b => b.id === targetId);
       if (oldIndex !== -1 && newIndex !== -1) {
@@ -407,8 +469,15 @@
         saveDataAndSync();
         renderApp();
       }
+      draggedId = null;
     }
-    function onDragEnd(e) { e.target.classList.remove('dragging'); }
+    function onDragEnd(e) {
+      if (draggedCardEl) {
+        draggedCardEl.classList.remove('dragging');
+        draggedCardEl = null;
+      }
+      draggedId = null;
+    }
 
     function selectCategory(cat) { selectedCategory = cat; renderApp(); }
     function handleSearch() { searchQuery = document.getElementById('searchInput').value; renderBookmarks(); }
@@ -460,6 +529,10 @@
 
     function editBookmark(id) { openModal(id); }
     function deleteBookmark(id) {
+      const target = bookmarks.find(b => b.id === id);
+      const label = target ? `「${target.title}」` : 'このブックマーク';
+      if (!confirm(`${label}を削除しますか？`)) return;
+
       bookmarks = bookmarks.filter(b => b.id !== id);
       saveDataAndSync();
       renderApp();

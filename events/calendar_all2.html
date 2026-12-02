@@ -1943,66 +1943,49 @@ document.addEventListener("click", function(e) {
 });
 
 // -------------------------------
-// バッジ表示設定の読み込み
+// 表示設定：アクセスごとに必ず OFF で開始
 // -------------------------------
 (function() {
-  const showBadges = localStorage.getItem("showBadges");
-
-  if (showBadges === "0") {
-    document.body.classList.add("hide-badges");
-  }
-
   const badgeToggle = document.getElementById("toggle-badges");
-  if (badgeToggle) {
-    badgeToggle.checked = showBadges !== "0";
-  }
-})();
-
-// -------------------------------
-// バッジ表示 ON/OFF の保存
-// -------------------------------
-document.getElementById("toggle-badges")?.addEventListener("change", function() {
-  if (this.checked) {
-    document.body.classList.remove("hide-badges");
-    localStorage.setItem("showBadges", "1");
-  } else {
-    document.body.classList.add("hide-badges");
-    localStorage.setItem("showBadges", "0");
-  }
-});
-// -------------------------------
-// 自動リロード設定の読み込み
-// -------------------------------
-(function() {
-  // 初回アクセス時の既定値は OFF（ユーザーが明示的に ON にした場合のみ有効）
-  let autoReload = localStorage.getItem("autoReload");
-  if (autoReload === null) {
-    autoReload = "0";
-    localStorage.setItem("autoReload", "0");
-  }
-
   const autoReloadToggle = document.getElementById("toggle-autoreload");
-  if (autoReloadToggle) {
-    autoReloadToggle.checked = autoReload === "1";
+
+  // 前回の localStorage 設定にかかわらず、アクセス時は必ず無効にする
+  document.body.classList.add("hide-badges");
+  if (badgeToggle) badgeToggle.checked = false;
+  if (autoReloadToggle) autoReloadToggle.checked = false;
+
+  // 新着・更新バッジ：このページを開いている間だけ ON/OFF
+  badgeToggle?.addEventListener("change", function() {
+    document.body.classList.toggle("hide-badges", !this.checked);
+  });
+
+  // 5分ごとの自動更新：このページを開いている間だけ ON/OFF
+  let autoReloadTimer = null;
+
+  function startAutoReload() {
+    if (autoReloadTimer !== null) {
+      clearTimeout(autoReloadTimer);
+    }
+    autoReloadTimer = setTimeout(() => {
+      location.reload();
+    }, 300000); // 5分
   }
 
-  // ON のときだけ自動リロードを開始
-  if (autoReload === "1") {
-    setTimeout(() => { location.reload(); }, 300000); // 5分
+  function stopAutoReload() {
+    if (autoReloadTimer !== null) {
+      clearTimeout(autoReloadTimer);
+      autoReloadTimer = null;
+    }
   }
+
+  autoReloadToggle?.addEventListener("change", function() {
+    if (this.checked) {
+      startAutoReload();
+    } else {
+      stopAutoReload();
+    }
+  });
 })();
-
-// -------------------------------
-// 自動リロード ON/OFF の保存
-// -------------------------------
-document.getElementById("toggle-autoreload")?.addEventListener("change", function() {
-  if (this.checked) {
-    localStorage.setItem("autoReload", "1");
-    setTimeout(() => { location.reload(); }, 300000);
-  } else {
-    localStorage.setItem("autoReload", "0");
-  }
-});
 
 </script>
 

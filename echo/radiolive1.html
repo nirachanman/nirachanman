@@ -17,6 +17,8 @@
             --white-blue: #ffffff;
             --date-color: #f1f5f9;
             --time-color: #fde047;
+            --colon-color: #a69d6c;
+            --sec-color: #a69d6c;
             --stop-red: #fca5a5;
             --stop-red-border: rgba(252, 165, 165, 0.7);
             --stop-red-bg: rgba(248, 113, 113, 0.18);
@@ -155,14 +157,27 @@
         }
 
         .clock-time {
-            color: var(--time-color);
             font-size: 5.85rem;
             line-height: 1.0;
-            text-shadow: 0 0 22px rgba(253, 224, 71, 0.28);
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
             white-space: nowrap;
+        }
+
+        .clock-hm {
+            color: var(--time-color);
+            text-shadow: 0 0 22px rgba(253, 224, 71, 0.28);
+        }
+
+        .clock-colon {
+            color: var(--colon-color);
+            text-shadow: 0 0 18px rgba(134, 239, 172, 0.25);
+        }
+
+        .clock-sec {
+            color: var(--sec-color);
+            text-shadow: 0 0 18px rgba(134, 239, 172, 0.25);
         }
 
         .weather-box {
@@ -657,7 +672,9 @@
         <div class="clock-weather-group">
             <div id="liveClock" class="live-clock">
                 <span id="clockDate" class="clock-date">----/--/--</span>
-                <span id="clockTime" class="clock-time">--:--:--</span>
+                <div id="clockTime" class="clock-time">
+                    <span id="clockHM" class="clock-hm">--:--</span><span class="clock-colon">:</span><span id="clockSec" class="clock-sec">--</span>
+                </div>
             </div>
 
             <div id="weatherBox" class="weather-box">
@@ -758,7 +775,8 @@
     const statusText = document.getElementById('statusText');
     const statusContainer = document.getElementById('statusContainer');
     const clockDate = document.getElementById('clockDate');
-    const clockTime = document.getElementById('clockTime');
+    const clockHM = document.getElementById('clockHM');
+    const clockSec = document.getElementById('clockSec');
     const playToggleBtn = document.getElementById('playToggleBtn');
     const keepAwakeStatus = document.getElementById('keepAwakeStatus');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
@@ -930,7 +948,8 @@
         const ss = String(now.getSeconds()).padStart(2, '0');
         
         clockDate.textContent = `${yyyy}/${mm}/${dd} (${day})`;
-        clockTime.textContent = `${hh}:${min}:${ss}`;
+        clockHM.textContent = `${hh}:${min}`;
+        clockSec.textContent = ss;
     }
     setInterval(updateClock, 1000);
     updateClock();

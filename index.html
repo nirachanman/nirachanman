@@ -933,6 +933,16 @@
         }
       };
 
+      // フォルダアイコン（📂 ⇔ 📁）を開閉状態に合わせて更新する関数
+      const updateFolderIcons = () => {
+        document.querySelectorAll('.genre-block').forEach(block => {
+          const titleEl = block.querySelector('.section-title');
+          if (!titleEl) return;
+          const isCollapsed = block.classList.contains('collapsed');
+          titleEl.textContent = titleEl.textContent.replace(/^[📂📁]/u, isCollapsed ? '📁' : '📂');
+        });
+      };
+
       // 折りたたみ状態の保存・復元
       const saveCollapsedState = () => {
         const collapsed = [];
@@ -947,6 +957,7 @@
         const block = document.querySelector(`.genre-block[data-genre="${genreId}"]`);
         if (block) block.classList.add('collapsed');
       });
+      updateFolderIcons();
 
       // 見出しクリックでアコーディオン開閉
       document.querySelectorAll('.section-header').forEach(header => {
@@ -955,6 +966,7 @@
           if (block) {
             block.classList.toggle('collapsed');
             saveCollapsedState();
+            updateFolderIcons();
           }
         });
       });
@@ -971,6 +983,7 @@
           }
         });
         saveCollapsedState();
+        updateFolderIcons();
       });
 
       // リンクの誤クリック防止
@@ -1264,6 +1277,7 @@
         if (parentBlock && parentBlock.classList.contains('collapsed')) {
           parentBlock.classList.remove('collapsed');
           saveCollapsedState();
+          updateFolderIcons();
         }
 
         if (editingId) {

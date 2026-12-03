@@ -1,5 +1,14 @@
 [
   {
+    "id": "1796270731266",
+    "title": "Amazon Music",
+    "url": "https://music.amazon.co.jp/",
+    "category": "エンタメ",
+    "tag": "",
+    "note": "",
+    "createdAt": 1796270731266
+  },
+  {
     "id": "1796270586531",
     "title": "smoothjazz.com",
     "url": "https://www.smoothjazz.com/smoothjazz-player",

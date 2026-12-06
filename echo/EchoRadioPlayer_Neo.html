@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <title>EchoRadioPlayer_Neo</title>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -588,6 +589,45 @@ button { -webkit-tap-highlight-color: transparent; }
   .fullscreen-toggle-btn { min-height: 32px; font-size: .72rem; }
 }
 
+
+/* 音量均一化・局別音量設定 */
+.volume-settings {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(4,13,25,.34);
+  color: var(--text);
+  padding: 9px 12px;
+  font-size: .88rem;
+}
+.volume-settings summary {
+  cursor: pointer;
+  color: #c8d9ea;
+  font-weight: 800;
+  list-style-position: inside;
+}
+.volume-settings[open] {
+  max-height: 145px;
+  overflow-y: auto;
+}
+.volume-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+}
+.volume-setting-row label { font-weight: 700; }
+.volume-toggle-label { display: flex; align-items: center; gap: 8px; }
+#volume-normalize-toggle { width: 19px; height: 19px; accent-color: #3185d8; }
+#station-volume-slider { width: 100%; accent-color: #69e0bd; }
+#station-volume-value { min-width: 3.5em; color: var(--gold); text-align: right; font-weight: 850; font-variant-numeric: tabular-nums; }
+.volume-setting-note { display: block; margin-top: 6px; color: #91a5ba; font-size: .72rem; line-height: 1.45; }
+@media (max-width: 900px) and (min-width: 768px) {
+  .volume-settings { padding: 7px 9px; font-size: .82rem; }
+  .volume-settings[open] { max-height: 132px; }
+}
+
 </style>
 </head>
 <body>
@@ -659,6 +699,22 @@ button { -webkit-tap-highlight-color: transparent; }
             </div>
             <div id="timer-display"></div>
         </div>
+
+        <details class="volume-settings" id="volume-settings">
+            <summary>音量均一化・局別音量</summary>
+            <div class="volume-setting-row">
+                <label class="volume-toggle-label" for="volume-normalize-toggle">
+                    <input type="checkbox" id="volume-normalize-toggle" checked>
+                    局別音量補正を自動適用
+                </label>
+            </div>
+            <div class="volume-setting-row">
+                <label for="station-volume-slider">選択中の局</label>
+                <span id="station-volume-value">100%</span>
+            </div>
+            <input type="range" id="station-volume-slider" min="0" max="100" step="1" value="100" disabled>
+            <span class="volume-setting-note" id="volume-setting-note">局別の音量補正値を保存して自動適用します（大きい局を下げて調整）</span>
+        </details>
     </div>
 
     <div class="grid" id="station-grid"></div>
@@ -713,6 +769,13 @@ button { -webkit-tap-highlight-color: transparent; }
     const muteIcon = document.getElementById('mute-icon');
     const dateDisplay = document.getElementById('date-display');
     const timeDisplay = document.getElementById('time-display');
+    const volumeNormalizeToggle = document.getElementById('volume-normalize-toggle');
+    const stationVolumeSlider = document.getElementById('station-volume-slider');
+    const stationVolumeValue = document.getElementById('station-volume-value');
+    const volumeSettingNote = document.getElementById('volume-setting-note');
+
+    const STATION_VOLUME_STORAGE_KEY = 'echoRadioPlayerNeo.stationVolumes.v1';
+    let stationVolumeProfiles = loadStationVolumeProfiles();
     
     let hls = null;
     let timerId = null;
@@ -721,6 +784,63 @@ button { -webkit-tap-highlight-color: transparent; }
     let remainingSeconds = 0;
     let isSeeking = false;
     let currentStation = null;
+
+    // 局別音量補正：局ごとの音量を保存し、次回選局時に自動適用
+    function loadStationVolumeProfiles() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STATION_VOLUME_STORAGE_KEY) || '{}');
+            return saved && typeof saved === 'object' ? saved : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function getStationVolume(station) {
+        const saved = stationVolumeProfiles[station.name];
+        const value = Number.isFinite(Number(saved)) ? Number(saved) : 100;
+        return Math.max(0, Math.min(100, value));
+    }
+
+    function saveStationVolumeProfiles() {
+        try {
+            localStorage.setItem(STATION_VOLUME_STORAGE_KEY, JSON.stringify(stationVolumeProfiles));
+        } catch (error) {
+            volumeSettingNote.textContent = 'このブラウザでは音量設定を保存できません。';
+        }
+    }
+
+    function updateStationVolumeUI() {
+        const hasStation = !!currentStation;
+        const enabled = volumeNormalizeToggle.checked;
+        const value = hasStation ? getStationVolume(currentStation) : 100;
+        stationVolumeSlider.value = String(value);
+        stationVolumeSlider.disabled = !hasStation || !enabled;
+        stationVolumeValue.textContent = `${value}%`;
+        volumeSettingNote.textContent = hasStation
+            ? `${currentStation.name} の補正値を保存し、次回も自動適用します。`
+            : '放送局を選ぶと、その局専用の音量を調整・保存できます。';
+    }
+
+    function applyStationVolume(station = currentStation) {
+        const value = station && volumeNormalizeToggle.checked ? getStationVolume(station) : 100;
+        audio.volume = value / 100;
+        updateStationVolumeUI();
+    }
+
+    volumeNormalizeToggle.addEventListener('change', () => {
+        applyStationVolume();
+    });
+
+    stationVolumeSlider.addEventListener('input', () => {
+        if (!currentStation) return;
+        const value = Math.max(0, Math.min(100, Number(stationVolumeSlider.value)));
+        stationVolumeProfiles[currentStation.name] = value;
+        saveStationVolumeProfiles();
+        stationVolumeValue.textContent = `${value}%`;
+        if (volumeNormalizeToggle.checked) audio.volume = value / 100;
+    });
+
+    updateStationVolumeUI();
 
     // SVGアイコン定義
     const SVG_PLAY = '<polygon points="6,4 20,12 6,20"></polygon>';
@@ -949,6 +1069,7 @@ button { -webkit-tap-highlight-color: transparent; }
     function playAudio(station) {
         resetAudioSystem();
         currentStation = station;
+        applyStationVolume(station);
         currentStationText.innerText = station.name;
         updateStatus("接続中...", true);
         
@@ -967,7 +1088,7 @@ button { -webkit-tap-highlight-color: transparent; }
                 hls = new Hls({ enableWorker: true, lowLatencyMode: true });
                 hls.loadSource(secureUrl);
                 hls.attachMedia(audio);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => { audio.volume = 1.0; audio.play(); });
+                hls.on(Hls.Events.MANIFEST_PARSED, () => { applyStationVolume(station); audio.play(); });
                 hls.on(Hls.Events.ERROR, (e, data) => {
                     if (data.fatal) {
                         updateStatus("再生エラー");
@@ -976,12 +1097,12 @@ button { -webkit-tap-highlight-color: transparent; }
                 });
             } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
                 audio.src = secureUrl;
-                audio.volume = 1.0;
+                applyStationVolume(station);
                 audio.play();
             }
         } else {
             audio.src = secureUrl;
-            audio.volume = 1.0;
+            applyStationVolume(station);
             audio.play().catch(() => {
                 updateStatus("再生エラー");
                 updatePlayPauseUI(false);
@@ -1050,7 +1171,7 @@ button { -webkit-tap-highlight-color: transparent; }
         timerSelect.value = "0";
         timerSelect.classList.remove('active');
         
-        audio.volume = 1.0;
+        applyStationVolume(currentStation);
     }
 
     function handleTimerChange(minutes) {

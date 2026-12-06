@@ -172,12 +172,12 @@
 
         .clock-colon {
             color: var(--colon-color);
-            text-shadow: 0 0 18px rgba(134, 239, 172, 0.25);
+            text-shadow: 0 0 18px rgba(166, 157, 108, 0.28);
         }
 
         .clock-sec {
             color: var(--sec-color);
-            text-shadow: 0 0 18px rgba(134, 239, 172, 0.25);
+            text-shadow: 0 0 18px rgba(166, 157, 108, 0.28);
         }
 
         .weather-box {
@@ -279,6 +279,20 @@
             text-align: left;
         }
 
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+
+        .label-row label {
+            margin-bottom: 0;
+            margin-left: 0;
+        }
+
         label {
             display: block;
             font-size: 1.1rem;
@@ -287,6 +301,30 @@
             margin-bottom: 8px;
             margin-left: 4px;
             letter-spacing: 0.05rem;
+        }
+
+        .norm-toggle-btn {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--soft-blue);
+            background: rgba(11, 17, 32, 0.85);
+            border: 1.5px solid var(--border-blue);
+            padding: 4px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .norm-toggle-btn.is-on {
+            color: #86efac;
+            border-color: rgba(134, 239, 172, 0.65);
+            background: rgba(134, 239, 172, 0.14);
+        }
+
+        .norm-toggle-btn:active {
+            transform: scale(0.96);
         }
 
         .select-container {
@@ -551,9 +589,18 @@
                 gap: 8px;
             }
 
+            .label-row {
+                margin-bottom: 4px;
+            }
+
             label {
                 font-size: 0.9rem;
                 margin-bottom: 4px;
+            }
+
+            .norm-toggle-btn {
+                font-size: 0.78rem;
+                padding: 2px 9px;
             }
 
             select {
@@ -700,7 +747,10 @@
     <!-- 右パネル：選局 → スリープタイマー（左：選択 / 右：残り時間ボックス） → 再生コントロールバー -->
     <div class="right-panel">
         <div class="select-group">
-            <label for="channelSelector">放送局 (Station)</label>
+            <div class="label-row">
+                <label for="channelSelector">放送局 (Station)</label>
+                <button id="normToggleBtn" type="button" class="norm-toggle-btn is-on">音量均一化: ON</button>
+            </div>
             <div id="channelSelectContainer" class="select-container">
                 <select id="channelSelector">
                     <option value="">放送局を選択してください</option>
@@ -755,7 +805,7 @@
 
         <div class="control-row">
             <button id="playToggleBtn" class="play-toggle-btn" disabled>▶ 再生</button>
-            <audio id="player" controls></audio>
+            <audio id="player" controls crossorigin="anonymous"></audio>
         </div>
     </div>
 </div>
@@ -780,6 +830,7 @@
     const playToggleBtn = document.getElementById('playToggleBtn');
     const keepAwakeStatus = document.getElementById('keepAwakeStatus');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const normToggleBtn = document.getElementById('normToggleBtn');
 
     // お天気表示用要素と設定（盛岡市好摩駅周辺）
     const WEATHER_CONFIG = {
@@ -798,6 +849,74 @@
     let currentStreamType = "";
     let wakeLock = null;
     let keepAwakeEnabled = true;
+
+    // 音量均一化（Web Audio API コンプレッサー + ゲイン）用変数
+    let audioCtx = null;
+    let mediaSourceNode = null;
+    let compressorNode = null;
+    let gainNode = null;
+    let audioGraphReady = false;
+    let normalizeEnabled = true;
+
+    function applyNormalizationState() {
+        normToggleBtn.textContent = normalizeEnabled ? "音量均一化: ON" : "音量均一化: OFF";
+        normToggleBtn.classList.toggle('is-on', normalizeEnabled);
+
+        if (audioGraphReady && audioCtx && mediaSourceNode && compressorNode && gainNode) {
+            try {
+                mediaSourceNode.disconnect();
+                compressorNode.disconnect();
+                gainNode.disconnect();
+
+                if (normalizeEnabled) {
+                    mediaSourceNode.connect(compressorNode);
+                    compressorNode.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                } else {
+                    mediaSourceNode.connect(audioCtx.destination);
+                }
+            } catch (e) {
+                // 再接続エラー時は無視
+            }
+        }
+    }
+
+    function ensureAudioNormalization() {
+        if (!audioGraphReady) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            try {
+                audioCtx = new AudioContextClass();
+                mediaSourceNode = audioCtx.createMediaElementSource(audio);
+
+                compressorNode = audioCtx.createDynamicsCompressor();
+                compressorNode.threshold.setValueAtTime(-22, audioCtx.currentTime);
+                compressorNode.knee.setValueAtTime(18, audioCtx.currentTime);
+                compressorNode.ratio.setValueAtTime(6, audioCtx.currentTime);
+                compressorNode.attack.setValueAtTime(0.01, audioCtx.currentTime);
+                compressorNode.release.setValueAtTime(0.25, audioCtx.currentTime);
+
+                gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(1.25, audioCtx.currentTime);
+
+                audioGraphReady = true;
+                applyNormalizationState();
+            } catch (e) {
+                // CORS制限等でWeb Audioグラフを作成できない場合は通常再生を維持
+            }
+        }
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+    }
+
+    normToggleBtn.addEventListener('click', () => {
+        normalizeEnabled = !normalizeEnabled;
+        ensureAudioNormalization();
+        applyNormalizationState();
+    });
 
     // 再生中の放送局強調表示を更新
     function updateNowPlayingHighlight(isPlaying) {
@@ -916,6 +1035,7 @@
     window.addEventListener('DOMContentLoaded', () => {
         enableKeepAwake();
         updateFullscreenButton();
+        applyNormalizationState();
     });
 
     function unlockOnFirstTouch() {
@@ -1029,6 +1149,7 @@
             return;
         }
 
+        ensureAudioNormalization();
         statusText.textContent = "接続中...";
         playToggleBtn.disabled = false;
 
@@ -1081,6 +1202,7 @@
     audio.addEventListener('play', () => {
         if (currentStreamType) {
             enableKeepAwake();
+            ensureAudioNormalization();
             onPlaySuccess(currentStreamType);
         }
     });

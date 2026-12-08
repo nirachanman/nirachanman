@@ -29,6 +29,10 @@
     --action-btn-bg: rgba(0, 0, 0, 0.12);
     --action-btn-color: #333333;
 
+    /* フォルダアイコン視認性強調カラー（ライトモード） */
+    --folder-open-filter: saturate(1.45) brightness(1.02) drop-shadow(0 1px 2px rgba(217, 119, 6, 0.45));
+    --folder-closed-filter: grayscale(0.65) opacity(0.58);
+
     /* 系統別テーマカラー（ライトモード・6色） */
     --c-green: #2e7d32;   --c-green-bg: #e8f5e9;   --c-green-bd: #c8e6c9;   --c-green-hover-txt: #ffffff;
     --c-blue: #0277bd;    --c-blue-bg: #e1f5fe;    --c-blue-bd: #b3e5fc;    --c-blue-hover-txt: #ffffff;
@@ -55,6 +59,10 @@
     --btn-hover-bg: #2c3036;
     --action-btn-bg: rgba(255, 255, 255, 0.14);
     --action-btn-color: #e9ecef;
+
+    /* フォルダアイコン視認性強調カラー（ナイトモード） */
+    --folder-open-filter: saturate(1.55) brightness(1.15) drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+    --folder-closed-filter: grayscale(0.75) brightness(0.78) opacity(0.52);
 
     /* 系統別テーマカラー（ナイトモード最適化・6色） */
     --c-green: #66bb6a;   --c-green-bg: #182b1c;   --c-green-bd: #2e5934;   --c-green-hover-txt: #111111;
@@ -277,6 +285,7 @@
     padding: 10px 12px;
     margin-bottom: 14px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    transition: opacity 0.2s, background-color 0.2s;
   }
 
   .section-header {
@@ -303,6 +312,28 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    transition: color 0.2s, opacity 0.2s;
+  }
+
+  /* フォルダアイコン（開閉で色彩・コントラストを明確に変化） */
+  .folder-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    line-height: 1;
+    filter: var(--folder-open-filter);
+    transform: scale(1.06);
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+
+  .genre-block.collapsed .folder-icon {
+    filter: var(--folder-closed-filter);
+    transform: scale(0.95);
+  }
+
+  .genre-block.collapsed h2.section-title {
+    color: var(--text-muted);
   }
 
   .section-meta {
@@ -323,13 +354,20 @@
     color: var(--text-color);
   }
 
+  .genre-block.collapsed .tile-count {
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+
   .chevron {
-    transition: transform 0.2s;
+    transition: transform 0.2s, color 0.2s;
     font-size: 0.75rem;
+    color: var(--text-color);
   }
 
   .genre-block.collapsed .chevron {
     transform: rotate(-90deg);
+    color: var(--text-muted);
   }
 
   .genre-block.collapsed .tile-grid {
@@ -667,7 +705,7 @@
     <!-- 1. 毎日見る -->
     <section class="genre-block theme-green" data-genre="grid-daily">
       <div class="section-header">
-        <h2 class="section-title">📂 毎日見る</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 毎日見る</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-daily"></div>
@@ -676,7 +714,7 @@
     <!-- 2. ニュース・メディア -->
     <section class="genre-block theme-blue" data-genre="grid-news">
       <div class="section-header">
-        <h2 class="section-title">📂 ニュース・メディア</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> ニュース・メディア</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-news"></div>
@@ -685,7 +723,7 @@
     <!-- 3. SNS・コミュニティ -->
     <section class="genre-block theme-purple" data-genre="grid-sns">
       <div class="section-header">
-        <h2 class="section-title">📂 SNS・コミュニティ</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> SNS・コミュニティ</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-sns"></div>
@@ -694,7 +732,7 @@
     <!-- 4. IT・開発 -->
     <section class="genre-block theme-purple" data-genre="grid-it">
       <div class="section-header">
-        <h2 class="section-title">📂 IT・開発</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> IT・開発</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-it"></div>
@@ -703,7 +741,7 @@
     <!-- 5. AI・生成AI -->
     <section class="genre-block theme-purple" data-genre="grid-ai">
       <div class="section-header">
-        <h2 class="section-title">📂 AI・生成AI</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> AI・生成AI</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-ai"></div>
@@ -712,7 +750,7 @@
     <!-- 6. クラウド・ストレージ -->
     <section class="genre-block theme-teal" data-genre="grid-cloud">
       <div class="section-header">
-        <h2 class="section-title">📂 クラウド・ストレージ</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> クラウド・ストレージ</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-cloud"></div>
@@ -721,7 +759,7 @@
     <!-- 7. 趣味・娯楽 -->
     <section class="genre-block theme-orange" data-genre="grid-hobby">
       <div class="section-header">
-        <h2 class="section-title">📂 趣味・娯楽</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 趣味・娯楽</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-hobby"></div>
@@ -730,7 +768,7 @@
     <!-- 8. 音楽・ラジオ -->
     <section class="genre-block theme-blue" data-genre="grid-radio">
       <div class="section-header">
-        <h2 class="section-title">📂 音楽・ラジオ</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 音楽・ラジオ</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-radio"></div>
@@ -739,7 +777,7 @@
     <!-- 9. 動画・配信 -->
     <section class="genre-block theme-blue" data-genre="grid-video">
       <div class="section-header">
-        <h2 class="section-title">📂 動画・配信</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 動画・配信</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-video"></div>
@@ -748,7 +786,7 @@
     <!-- 10. ショッピング -->
     <section class="genre-block theme-orange" data-genre="grid-shop">
       <div class="section-header">
-        <h2 class="section-title">📂 ショッピング</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> ショッピング</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-shop"></div>
@@ -757,7 +795,7 @@
     <!-- 11. 仕事・ビジネス -->
     <section class="genre-block theme-teal" data-genre="grid-work">
       <div class="section-header">
-        <h2 class="section-title">📂 仕事・ビジネス</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 仕事・ビジネス</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-work"></div>
@@ -766,7 +804,7 @@
     <!-- 12. 学習・教育 -->
     <section class="genre-block theme-teal" data-genre="grid-study">
       <div class="section-header">
-        <h2 class="section-title">📂 学習・教育</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 学習・教育</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-study"></div>
@@ -775,7 +813,7 @@
     <!-- 13. 行政・公共サービス -->
     <section class="genre-block theme-slate" data-genre="grid-gov">
       <div class="section-header">
-        <h2 class="section-title">📂 行政・公共サービス</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 行政・公共サービス</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-gov"></div>
@@ -784,7 +822,7 @@
     <!-- 14. 交通・旅行 -->
     <section class="genre-block theme-orange" data-genre="grid-travel">
       <div class="section-header">
-        <h2 class="section-title">📂 交通・旅行</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 交通・旅行</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-travel"></div>
@@ -793,7 +831,7 @@
     <!-- 15. 健康・医療 -->
     <section class="genre-block theme-green" data-genre="grid-health">
       <div class="section-header">
-        <h2 class="section-title">📂 健康・医療</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 健康・医療</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-health"></div>
@@ -802,7 +840,7 @@
     <!-- 16. 自宅・生活 -->
     <section class="genre-block theme-green" data-genre="grid-life">
       <div class="section-header">
-        <h2 class="section-title">📂 自宅・生活</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 自宅・生活</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-life"></div>
@@ -811,7 +849,7 @@
     <!-- 17. 資料・アーカイブ -->
     <section class="genre-block theme-slate" data-genre="grid-archive">
       <div class="section-header">
-        <h2 class="section-title">📂 資料・アーカイブ</h2>
+        <h2 class="section-title"><span class="folder-icon">📂</span> 資料・アーカイブ</h2>
         <div class="section-meta"><span class="tile-count">0</span><span class="chevron">▼</span></div>
       </div>
       <div class="tile-grid" id="grid-archive"></div>
@@ -936,10 +974,10 @@
       // フォルダアイコン（📂 ⇔ 📁）を開閉状態に合わせて更新する関数
       const updateFolderIcons = () => {
         document.querySelectorAll('.genre-block').forEach(block => {
-          const titleEl = block.querySelector('.section-title');
-          if (!titleEl) return;
+          const iconEl = block.querySelector('.folder-icon');
+          if (!iconEl) return;
           const isCollapsed = block.classList.contains('collapsed');
-          titleEl.textContent = titleEl.textContent.replace(/^[📂📁]/u, isCollapsed ? '📁' : '📂');
+          iconEl.textContent = isCollapsed ? '📁' : '📂';
         });
       };
 

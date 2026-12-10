@@ -38,7 +38,7 @@
 <body class="bg-slate-100 dark:bg-gray-900 text-slate-700 dark:text-gray-100 min-h-screen transition-colors duration-200 flex flex-col">
 
   <!-- ヘッダーエリア -->
-  <header class="sticky top-0 z-30 bg-slate-200/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-slate-300 dark:border-gray-800">
+  <header class="sticky top-0 z-30 bg-slate-200/95 dark:bg-gray-900/95 border-b border-slate-300 dark:border-gray-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
@@ -54,34 +54,34 @@
         <span id="syncStatus" class="text-xs text-slate-500 dark:text-gray-400 hidden lg:inline">同期待機中...</span>
 
         <!-- 編集・削除ボタンの表示切替スイッチ -->
-        <button id="editToggleBtn" onclick="toggleEditButtons()" aria-pressed="false" title="編集・削除ボタンの表示切替"
-          class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-slate-300/60 dark:hover:bg-gray-700">
+        <button id="editToggleBtn" type="button" onclick="toggleEditButtons()" aria-pressed="false" title="編集・削除ボタンの表示切替"
+          class="cursor-pointer flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-slate-300/60 dark:hover:bg-gray-700">
           <i id="editToggleIcon" class="fa-solid fa-eye-slash text-xs"></i>
           <span id="editToggleLabel" class="hidden sm:inline">操作ボタン: OFF</span>
         </button>
 
         <!-- バックアップ・復元メニュー -->
         <div class="relative">
-          <button onclick="toggleMenu()" class="p-2 rounded-xl text-slate-600 dark:text-gray-300 hover:bg-slate-300/60 dark:hover:bg-gray-800 transition" title="バックアップ・復元">
+          <button type="button" onclick="toggleMenu()" class="cursor-pointer p-2 rounded-xl text-slate-600 dark:text-gray-300 hover:bg-slate-300/60 dark:hover:bg-gray-800 transition focus:outline-none focus:ring-2 focus:ring-brand-500" title="バックアップ・復元">
             <i class="fa-solid fa-ellipsis-vertical text-base"></i>
           </button>
           <div id="backupMenu" class="hidden absolute right-0 mt-2 w-48 bg-slate-50 dark:bg-gray-800 rounded-xl shadow-xl border border-slate-300 dark:border-gray-700 py-1 z-50">
-            <button onclick="exportJson()" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-200 dark:hover:bg-gray-700 flex items-center gap-2">
+            <button type="button" onclick="exportJson()" class="cursor-pointer w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-200 dark:hover:bg-gray-700 flex items-center gap-2">
               <i class="fa-solid fa-download text-xs"></i> JSON保存 (エクスポート)
             </button>
-            <label class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-200 dark:hover:bg-gray-700 flex items-center gap-2 cursor-pointer">
+            <label class="cursor-pointer w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-gray-200 hover:bg-slate-200 dark:hover:bg-gray-700 flex items-center gap-2">
               <i class="fa-solid fa-upload text-xs"></i> JSON読込 (インポート)
               <input type="file" accept=".json" onchange="importJson(event)" class="hidden">
             </label>
           </div>
         </div>
 
-        <button onclick="openModal()" class="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-3.5 py-2 rounded-xl transition shadow-sm">
+        <button type="button" onclick="openModal()" class="cursor-pointer flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-3.5 py-2 rounded-xl transition shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
           <i class="fa-solid fa-plus text-xs"></i>
           <span class="hidden sm:inline">追加</span>
         </button>
 
-        <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-gray-300 hover:bg-slate-300/60 dark:hover:bg-gray-800 transition" title="テーマ切替">
+        <button id="themeToggle" type="button" onclick="toggleTheme()" class="cursor-pointer p-2 rounded-xl text-slate-600 dark:text-gray-300 hover:bg-slate-300/60 dark:hover:bg-gray-800 transition focus:outline-none focus:ring-2 focus:ring-brand-500" title="テーマ切替">
           <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
         </button>
       </div>
@@ -123,7 +123,7 @@
           <i class="fa-solid fa-folder-open"></i>
         </div>
         <h3 class="text-base font-semibold text-slate-700 dark:text-white">ブックマークがありません</h3>
-        <button onclick="openModal()" class="mt-4 text-sm font-medium text-brand-600 dark:text-brand-400 hover:underline">追加する</button>
+        <button type="button" onclick="openModal()" class="cursor-pointer mt-4 text-sm font-medium text-brand-600 dark:text-brand-400 hover:underline">追加する</button>
       </div>
     </section>
   </main>
@@ -133,7 +133,7 @@
     <div class="bg-slate-100 dark:bg-gray-800 rounded-2xl shadow-xl border border-slate-300 dark:border-gray-700 w-full max-w-md overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-300 dark:border-gray-700 bg-slate-200/50 dark:bg-gray-800">
         <h3 id="modalTitle" class="font-bold text-slate-800 dark:text-white">ブックマーク追加</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeModal()" class="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form id="bookmarkForm" onsubmit="saveBookmark(event)" class="p-6 space-y-4">
         <input type="hidden" id="bookmarkId">
@@ -160,8 +160,8 @@
           <textarea id="formNote" rows="2" class="w-full px-3 py-2 bg-slate-200/70 dark:bg-gray-900 border border-slate-300 dark:border-gray-700 rounded-xl text-sm text-slate-800 dark:text-white resize-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm text-slate-600 dark:text-gray-300">キャンセル</button>
-          <button type="submit" class="px-5 py-2 bg-brand-600 text-white font-medium text-sm rounded-xl hover:bg-brand-700">保存</button>
+          <button type="button" onclick="closeModal()" class="cursor-pointer px-4 py-2 text-sm text-slate-600 dark:text-gray-300">キャンセル</button>
+          <button type="submit" class="cursor-pointer px-5 py-2 bg-brand-600 text-white font-medium text-sm rounded-xl hover:bg-brand-700">保存</button>
         </div>
       </form>
     </div>
@@ -202,12 +202,28 @@
     let searchQuery = '';
     let showActionButtons = false;
 
+    function safeStorageGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        // ストレージ制限時は無視
+      }
+    }
+
     window.onload = async function() {
-      if (localStorage.getItem('theme') === 'light') {
+      if (safeStorageGet('theme') === 'light') {
         document.documentElement.classList.remove('dark');
         document.getElementById('themeIcon').className = 'fa-solid fa-sun text-base';
       }
-      if (localStorage.getItem('show_action_buttons') === 'true') {
+      if (safeStorageGet('show_action_buttons') === 'true') {
         showActionButtons = true;
       }
       populateCategorySelect();
@@ -227,7 +243,7 @@
 
     function toggleEditButtons() {
       showActionButtons = !showActionButtons;
-      localStorage.setItem('show_action_buttons', showActionButtons ? 'true' : 'false');
+      safeStorageSet('show_action_buttons', showActionButtons ? 'true' : 'false');
       updateEditToggleUI();
       renderBookmarks();
       showToast(showActionButtons ? '操作ボタン・並び替えを有効にしました' : '操作ボタン・並び替えをOFFにしました');
@@ -241,12 +257,12 @@
 
       btn.setAttribute('aria-pressed', showActionButtons ? 'true' : 'false');
       if (showActionButtons) {
-        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-brand-600 text-white border-brand-600 hover:bg-brand-700 shadow-sm';
+        btn.className = 'cursor-pointer flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition focus:outline-none focus:ring-2 focus:ring-brand-500 bg-brand-600 text-white border-brand-600 hover:bg-brand-700 shadow-sm';
         icon.className = 'fa-solid fa-pen-to-square text-xs';
         label.innerText = '操作ボタン: ON';
         if (guide) guide.innerText = 'ドラッグ＆ドロップで並び替え可能';
       } else {
-        btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-slate-300/60 dark:hover:bg-gray-700';
+        btn.className = 'cursor-pointer flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-slate-300/60 dark:hover:bg-gray-700';
         icon.className = 'fa-solid fa-eye-slash text-xs';
         label.innerText = '操作ボタン: OFF';
         if (guide) guide.innerText = '操作ボタンONでドラッグ＆ドロップ並び替え可能';
@@ -275,7 +291,7 @@
       } catch (err) {
         console.error(err);
         status.innerText = 'オフライン(ローカル表示)';
-        const stored = localStorage.getItem('my_web_bookmarks_ja');
+        const stored = safeStorageGet('my_web_bookmarks_ja');
         if (stored) bookmarks = JSON.parse(stored);
       }
     }
@@ -303,7 +319,7 @@
     }
 
     function saveToLocalStorage() {
-      localStorage.setItem('my_web_bookmarks_ja', JSON.stringify(bookmarks));
+      safeStorageSet('my_web_bookmarks_ja', JSON.stringify(bookmarks));
     }
 
     function saveDataAndSync() {
@@ -314,7 +330,7 @@
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-moon text-base' : 'fa-solid fa-sun text-base';
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      safeStorageSet('theme', isDark ? 'dark' : 'light');
     }
 
     function toggleMenu() {
@@ -378,8 +394,8 @@
         const count = cat === 'すべて' ? bookmarks.length : bookmarks.filter(b => b.category === cat).length;
         const isActive = selectedCategory === cat;
         return `
-          <button onclick="selectCategory('${cat}')" 
-            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
+          <button type="button" onclick="selectCategory('${cat}')" 
+            class="cursor-pointer w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-500 ${
               isActive 
                 ? 'bg-brand-600 text-white font-semibold shadow-sm' 
                 : 'text-slate-600 dark:text-gray-300 hover:bg-slate-300/50 dark:hover:bg-gray-800'
@@ -425,11 +441,11 @@
         const buttonsHtml = showActionButtons ? `
           <div class="flex items-center gap-3 shrink-0 ml-2" draggable="false">
             <button type="button" draggable="false" onclick="event.stopPropagation(); editBookmark('${b.id}')" title="編集"
-              class="p-2 text-slate-600 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 rounded-lg bg-slate-300/60 dark:bg-gray-700/80 hover:bg-slate-300 dark:hover:bg-gray-600 transition">
+              class="cursor-pointer p-2 text-slate-600 dark:text-gray-200 hover:text-brand-600 dark:hover:text-brand-400 rounded-lg bg-slate-300/60 dark:bg-gray-700/80 hover:bg-slate-300 dark:hover:bg-gray-600 transition focus:outline-none focus:ring-2 focus:ring-brand-500">
               <i class="fa-solid fa-pen text-xs"></i>
             </button>
             <button type="button" draggable="false" onclick="event.stopPropagation(); deleteBookmark('${b.id}')" title="削除"
-              class="p-2 text-slate-600 dark:text-gray-200 hover:text-red-500 rounded-lg bg-slate-300/60 dark:bg-gray-700/80 hover:bg-slate-300 dark:hover:bg-gray-600 transition">
+              class="cursor-pointer p-2 text-slate-600 dark:text-gray-200 hover:text-red-500 rounded-lg bg-slate-300/60 dark:bg-gray-700/80 hover:bg-slate-300 dark:hover:bg-gray-600 transition focus:outline-none focus:ring-2 focus:ring-red-500">
               <i class="fa-solid fa-trash text-xs"></i>
             </button>
           </div>
@@ -440,7 +456,7 @@
                class="group bg-slate-200/50 dark:bg-gray-800 rounded-2xl p-4 border border-slate-300/80 dark:border-gray-700 shadow-sm hover:border-brand-500/50 transition flex flex-col justify-between relative ${canDrag ? 'cursor-grab' : ''}">
             <div>
               <div class="flex items-start justify-between gap-2 mb-2">
-                <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline flex items-center gap-3 min-w-0 flex-1">
+                <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline flex items-center gap-3 min-w-0 flex-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
                   <div class="w-9 h-9 rounded-xl bg-slate-300/60 dark:bg-gray-700 p-1.5 flex items-center justify-center shrink-0">
                     <img src="${faviconUrl}" alt="" draggable="false" class="w-5 h-5 object-contain" onerror="this.src='https://placehold.co/32x32/6366f1/ffffff?text=B'">
                   </div>
@@ -451,11 +467,11 @@
                 </a>
                 ${buttonsHtml}
               </div>
-              ${b.note ? `<a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline block"><p class="text-xs text-slate-600 dark:text-gray-300 my-2 line-clamp-2">${escapeHtml(b.note)}</p></a>` : ''}
+              ${b.note ? `<a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline block rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"><p class="text-xs text-slate-600 dark:text-gray-300 my-2 line-clamp-2">${escapeHtml(b.note)}</p></a>` : ''}
             </div>
             <div class="pt-3 mt-2 border-t border-slate-300/60 dark:border-gray-700/50 flex items-center justify-between">
               <span class="text-[11px] font-medium bg-slate-300/60 dark:bg-gray-700 text-slate-600 dark:text-gray-300 px-2 py-0.5 rounded-md">${escapeHtml(b.category)}</span>
-              <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">開く <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
+              <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="text-xs text-brand-600 dark:text-brand-400 hover:underline rounded focus:outline-none focus:ring-2 focus:ring-brand-500">開く <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
             </div>
           </div>
         `;

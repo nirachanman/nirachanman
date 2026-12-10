@@ -289,7 +289,11 @@
                             </div>
 
                             <!-- ワンタップクイック枠ボタン -->
-                            <div class="grid grid-cols-3 gap-2 mb-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                                <button type="button" onclick="applyTimeSlot('06:00', '09:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
+                                    <div class="text-xs font-bold text-amber-700 flex items-center justify-center gap-1"><i class="fa-solid fa-sun text-[10px]"></i>早朝枠</div>
+                                    <div class="text-[11px] text-slate-500">6:00〜9:00</div>
+                                </button>
                                 <button type="button" onclick="applyTimeSlot('09:00', '12:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
                                     <div class="text-xs font-bold text-slate-800">午前枠</div>
                                     <div class="text-[11px] text-slate-500">9:00〜12:00</div>
@@ -307,15 +311,35 @@
                             <!-- 開始時刻・終了時刻セレクト -->
                             <div class="flex items-center gap-2 sm:gap-3">
                                 <div class="flex-1">
-                                    <select id="entry-start" onchange="calculateDuration()" aria-label="開始時刻"
+                                    <select id="entry-start" onchange="onManualTimeChange()" aria-label="開始時刻"
                                         class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
                                     </select>
                                 </div>
                                 <span class="text-slate-400 font-bold">〜</span>
                                 <div class="flex-1">
-                                    <select id="entry-end" onchange="calculateDuration()" aria-label="終了時刻"
+                                    <select id="entry-end" onchange="onManualTimeChange()" aria-label="終了時刻"
                                         class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
                                     </select>
+                                </div>
+                            </div>
+
+                            <!-- 開始・終了の微調整ボタン（早朝イベント等の前倒し・延長用） -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-[11px]">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-slate-500 font-semibold">開始微調整:</span>
+                                    <button type="button" onclick="shiftTime('start', -60)" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition-colors">-1時間</button>
+                                    <button type="button" onclick="shiftTime('start', -30)" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition-colors">-30分</button>
+                                    <button type="button" onclick="shiftTime('start', -15)" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition-colors">-15分</button>
+                                    <button type="button" onclick="shiftTime('start', 15)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors">+15分</button>
+                                    <button type="button" onclick="shiftTime('start', 30)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors">+30分</button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-slate-500 font-semibold">終了微調整:</span>
+                                    <button type="button" onclick="shiftTime('end', -30)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors">-30分</button>
+                                    <button type="button" onclick="shiftTime('end', -15)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors">-15分</button>
+                                    <button type="button" onclick="shiftTime('end', 15)" class="px-2 py-1 rounded-lg bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 font-bold transition-colors">+15分</button>
+                                    <button type="button" onclick="shiftTime('end', 30)" class="px-2 py-1 rounded-lg bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 font-bold transition-colors">+30分</button>
+                                    <button type="button" onclick="shiftTime('end', 60)" class="px-2 py-1 rounded-lg bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 font-bold transition-colors">+1時間</button>
                                 </div>
                             </div>
                             <p id="error-time" class="hidden mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
@@ -808,10 +832,9 @@
             const endSel = document.getElementById('entry-end');
             const times = [];
 
-            for (let h = 8; h <= 22; h++) {
-                for (let m of [0, 30]) {
-                    if (h === 8 && m === 0) continue;
-                    if (h === 22 && m === 30) continue;
+            for (let h = 6; h <= 22; h++) {
+                for (let m of [0, 15, 30, 45]) {
+                    if (h === 22 && m > 0) continue;
                     const hh = String(h).padStart(2, '0');
                     const mm = String(m).padStart(2, '0');
                     times.push(`${hh}:${mm}`);
@@ -825,6 +848,32 @@
             startSel.value = '09:00';
             endSel.value = '12:00';
             calculateDuration();
+        }
+
+        function clearTimeSlotHighlight() {
+            document.querySelectorAll('.time-slot-btn').forEach(b => {
+                b.classList.remove('border-gym-600', 'bg-gym-50', 'ring-2', 'ring-gym-500/20');
+                b.classList.add('border-slate-200', 'bg-slate-50');
+            });
+        }
+
+        function onManualTimeChange() {
+            clearTimeSlotHighlight();
+            calculateDuration();
+        }
+
+        function shiftTime(target, deltaMinutes) {
+            const sel = document.getElementById(target === 'start' ? 'entry-start' : 'entry-end');
+            const [h, m] = sel.value.split(':').map(Number);
+            const total = Math.max(6 * 60, Math.min(22 * 60, h * 60 + m + deltaMinutes));
+            const nh = String(Math.floor(total / 60)).padStart(2, '0');
+            const nm = String(total % 60).padStart(2, '0');
+            const nextVal = `${nh}:${nm}`;
+            if ([...sel.options].some(o => o.value === nextVal)) {
+                sel.value = nextVal;
+                clearTimeSlotHighlight();
+                calculateDuration();
+            }
         }
 
         function renderFormUI() {
@@ -1059,7 +1108,8 @@
                 err.classList.remove('hidden');
                 return 0;
             } else {
-                badge.textContent = `利用時間: ${diffHours.toFixed(1)} 時間`;
+                const formattedHours = Number.isInteger(diffHours) ? diffHours.toFixed(1) : String(Number(diffHours.toFixed(2)));
+                badge.textContent = `利用時間: ${formattedHours} 時間`;
                 badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200';
                 err.classList.add('hidden');
                 return diffHours;
@@ -1440,22 +1490,26 @@
                 timeChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
             } else {
                 const slots = [
-                    { label: '午前帯（〜12:00開始）', icon: 'fa-sun text-amber-500', color: 'bg-amber-400', count: 0, hours: 0 },
-                    { label: '午後帯（12:00〜17:00開始）', icon: 'fa-cloud-sun text-sky-500', color: 'bg-sky-500', count: 0, hours: 0 },
+                    { label: '早朝帯（06:00〜09:00前開始）', icon: 'fa-mug-hot text-orange-500', color: 'bg-orange-400', count: 0, hours: 0 },
+                    { label: '午前帯（09:00〜12:00前開始）', icon: 'fa-sun text-amber-500', color: 'bg-amber-400', count: 0, hours: 0 },
+                    { label: '午後帯（12:00〜17:00前開始）', icon: 'fa-cloud-sun text-sky-500', color: 'bg-sky-500', count: 0, hours: 0 },
                     { label: '夜間帯（17:00〜開始）', icon: 'fa-moon text-indigo-500', color: 'bg-indigo-500', count: 0, hours: 0 }
                 ];
 
                 filtered.forEach(r => {
                     const startHour = parseInt(r.start.split(':')[0], 10);
-                    if (startHour < 12) {
+                    if (startHour < 9) {
                         slots[0].count++;
                         slots[0].hours += r.duration;
-                    } else if (startHour < 17) {
+                    } else if (startHour < 12) {
                         slots[1].count++;
                         slots[1].hours += r.duration;
-                    } else {
+                    } else if (startHour < 17) {
                         slots[2].count++;
                         slots[2].hours += r.duration;
+                    } else {
+                        slots[3].count++;
+                        slots[3].hours += r.duration;
                     }
                 });
 

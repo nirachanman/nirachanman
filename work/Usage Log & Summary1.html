@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社会体育館 利用日誌＆集計システム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Noto Sans JP) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        gym: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        tealbrand: {
+                            50: '#f0fdfa',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    },
+                    animation: {
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                        'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(6px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.96)' },
+                            '50%': { transform: 'scale(1.02)' },
+                            '100%': { transform: 'scale(1)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tap-card {
+            transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tap-card:active {
+            transform: scale(0.98);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gym-100 selection:text-gym-800">
+
+    <!-- ========================================== -->
+    <!-- トップヘッダー＆ナビゲーション               -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between py-3 sm:h-18 gap-3">
+                
+                <!-- 施設名・ロゴエリア -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-gym-600 to-tealbrand-600 flex items-center justify-center text-white shadow-md shadow-gym-600/20 shrink-0">
+                            <i class="fa-solid fa-basketball text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="facility-name-input" value="川口地区 社会体育館" 
+                                    aria-label="施設名"
+                                    onchange="saveFacilityName(this.value)"
+                                    class="font-bold text-slate-900 text-base sm:text-lg bg-transparent border-b border-transparent hover:border-slate-300 focus:border-gym-500 focus:outline-none px-0.5 transition-colors w-48 sm:w-60 truncate" 
+                                    title="クリックして施設名を編集できます">
+                                <i class="fa-solid fa-pen text-[10px] text-slate-400 hidden sm:inline"></i>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-medium mt-0.5">
+                                <span id="header-today-date" class="flex items-center gap-1 text-gym-700 font-semibold">
+                                    <i class="fa-regular fa-calendar"></i>
+                                </span>
+                                <span class="text-slate-300">|</span>
+                                <!-- クラウド同期ステータスバッジ -->
+                                <button type="button" onclick="openCloudSettingsModal()" id="sync-status-badge"
+                                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                                    title="クリックしてクラウド同期（Googleスプレッドシート連携）を設定">
+                                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                    <span id="sync-status-text">端末内保存のみ</span>
+                                    <i class="fa-solid fa-gear text-[10px] ml-0.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- モード切り替えタブ -->
+                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 self-stretch sm:self-auto" role="tablist">
+                    <button id="tab-btn-entry" onclick="switchView('entry')" 
+                        class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-white text-gym-700 shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>利用日誌の入力</span>
+                    </button>
+                    <button id="tab-btn-dashboard" onclick="switchView('dashboard')" 
+                        class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>集計＆日誌一覧</span>
+                        <span id="nav-total-badge" class="px-2 py-0.5 text-xs bg-gym-100 text-gym-800 rounded-full font-bold">0</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- トースト通知コンテナ -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- カスタム確認モーダル -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 animate-pop">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i id="modal-icon" class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">確認</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">この操作を実行してもよろしいですか？</p>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    キャンセル
+                </button>
+                <button type="button" id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition-colors">
+                    実行する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- クラウド同期設定モーダル（Google Apps Script / スプレッドシート連携） -->
+    <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 animate-pop my-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gym-100 text-gym-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">複数端末クラウド同期設定</h3>
+                        <p class="text-xs text-slate-500">Googleスプレッドシート（Apps Script）と連携し、ブラウザ外にデータを共有保存します</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCloudSettingsModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs leading-relaxed">
+                    <p class="font-bold mb-1"><i class="fa-solid fa-circle-info mr-1"></i>GitHub Pagesでの複数端末運用について</p>
+                    <p>GitHub Pagesは静的サイトのため、そのままでは端末のブラウザ内（localStorage）にのみ保存されます。以下の欄に <strong>Google Apps Script (GAS) のウェブアプリURL</strong> を設定すると、記録時に自動でスプレッドシートへ保存され、どのスマホ・タブレット・PCから開いても最新データが同期されます。</p>
+                </div>
+
+                <div>
+                    <label for="gas-url-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Google Apps Script ウェブアプリURL（https://script.google.com/macros/s/.../exec）
+                    </label>
+                    <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/xxxxxx/exec"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:border-gym-600">
+                    <p class="text-[11px] text-slate-400 mt-1">※ 未入力（空欄）の場合はこれまで通り端末内ブラウザのみに保存されます。</p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="syncFromCloud(true)" id="manual-sync-btn"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gym-700 bg-gym-50 hover:bg-gym-100 border border-gym-200 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i> 今すぐクラウドから最新読込
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeCloudSettingsModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                            閉じる
+                        </button>
+                        <button type="button" onclick="saveCloudSettings()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gym-600 hover:bg-gym-700 shadow-sm transition-colors">
+                            URLを保存して同期
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- メインコンテンツ                            -->
+    <!-- ========================================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ======================================================== -->
+        <!-- ビュー 1: 利用日誌の入力フォーム（受付・利用者用）          -->
+        <!-- ======================================================== -->
+        <div id="view-entry" class="max-w-4xl mx-auto animate-fade-in">
+            
+            <!-- 案内バナー -->
+            <div class="bg-gradient-to-r from-gym-700 via-gym-600 to-tealbrand-600 rounded-2xl p-5 sm:p-6 text-white shadow-md mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold mb-2">
+                        <i class="fa-solid fa-leaf"></i> ペーパーレス利用日誌
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">体育館 利用記録の入力</h1>
+                    <p class="text-gym-50 text-xs sm:text-sm mt-1">利用開始前または終了後に、該当項目をタップして記録してください。</p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-3 border border-white/20 shrink-0 text-right">
+                    <div class="text-[11px] text-gym-100 font-medium">本日の記録件数</div>
+                    <div class="text-2xl font-bold leading-tight"><span id="banner-today-count">0</span> <span class="text-sm font-normal">組</span></div>
+                </div>
+            </div>
+
+            <form id="log-entry-form" novalidate class="space-y-6">
+
+                <!-- ステップ 1: 使用日 ＆ 使用時間帯 -->
+                <div id="card-datetime" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">1</span>
+                            使用日・使用時間帯
+                        </h2>
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                        <!-- 使用日 -->
+                        <div class="md:col-span-4">
+                            <label for="entry-date" class="block text-xs font-bold text-slate-600 mb-1.5">使用日</label>
+                            <div class="relative">
+                                <input type="date" id="entry-date" required
+                                    class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                            </div>
+                            <div class="flex gap-1.5 mt-2">
+                                <button type="button" onclick="setDateOffset(0)" class="px-2.5 py-1 text-xs font-semibold bg-gym-50 text-gym-700 hover:bg-gym-100 rounded-lg border border-gym-200 transition-colors">今日</button>
+                                <button type="button" onclick="setDateOffset(-1)" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-lg transition-colors">昨日</button>
+                            </div>
+                        </div>
+
+                        <!-- 時間帯クイック枠 ＆ 時刻セレクト -->
+                        <div class="md:col-span-8">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <label class="text-xs font-bold text-slate-600">使用時間帯（クイック枠または時刻選択）</label>
+                                <span id="duration-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200">
+                                    利用時間: 3.0 時間
+                                </span>
+                            </div>
+
+                            <!-- ワンタップクイック枠ボタン -->
+                            <div class="grid grid-cols-3 gap-2 mb-3">
+                                <button type="button" onclick="applyTimeSlot('09:00', '12:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
+                                    <div class="text-xs font-bold text-slate-800">午前枠</div>
+                                    <div class="text-[11px] text-slate-500">9:00〜12:00</div>
+                                </button>
+                                <button type="button" onclick="applyTimeSlot('13:00', '17:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
+                                    <div class="text-xs font-bold text-slate-800">午後枠</div>
+                                    <div class="text-[11px] text-slate-500">13:00〜17:00</div>
+                                </button>
+                                <button type="button" onclick="applyTimeSlot('18:00', '21:30', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
+                                    <div class="text-xs font-bold text-slate-800">夜間枠</div>
+                                    <div class="text-[11px] text-slate-500">18:00〜21:30</div>
+                                </button>
+                            </div>
+
+                            <!-- 開始時刻・終了時刻セレクト -->
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <div class="flex-1">
+                                    <select id="entry-start" onchange="calculateDuration()" aria-label="開始時刻"
+                                        class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                                    </select>
+                                </div>
+                                <span class="text-slate-400 font-bold">〜</span>
+                                <div class="flex-1">
+                                    <select id="entry-end" onchange="calculateDuration()" aria-label="終了時刻"
+                                        class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                                    </select>
+                                </div>
+                            </div>
+                            <p id="error-time" class="hidden mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation"></i> 終了時刻は開始時刻より後の時間を選択してください。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ステップ 2: 使用団体名 ＆ 代表者氏名（旧ステップ3と入れ替え） -->
+                <div id="card-group" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">2</span>
+                            使用団体名・代表者氏名
+                        </h2>
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
+                    </div>
+
+                    <!-- よく利用する登録団体のクイック入力チップ -->
+                    <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-500"></i>
+                            <span>登録団体クイック入力（タップで団体名・代表者・区分・種目を自動入力）</span>
+                        </div>
+                        <div id="preset-groups-container" class="flex flex-wrap gap-2">
+                            <!-- JSで動的描画 -->
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="entry-group-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                使用団体名（個人の場合は「個人利用」）
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                    <i class="fa-solid fa-users"></i>
+                                </span>
+                                <input type="text" id="entry-group-name" placeholder="例：みどりミニバスクラブ"
+                                    oninput="clearError('group')"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="entry-rep-name" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                代表者（責任者）の氏名
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                    <i class="fa-regular fa-id-card"></i>
+                                </span>
+                                <input type="text" id="entry-rep-name" placeholder="例：高橋 健一"
+                                    oninput="clearError('group')"
+                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                            </div>
+                        </div>
+                    </div>
+                    <p id="error-group" class="hidden mt-2.5 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> 使用団体名と代表者氏名の両方を入力してください。
+                    </p>
+                </div>
+
+                <!-- ステップ 3: 利用区分（旧ステップ2と入れ替え） -->
+                <div id="card-category" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">3</span>
+                            利用区分
+                        </h2>
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">該当する利用者区分を1つタップしてください（登録団体クイック入力時は自動選択されます）。</p>
+
+                    <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                        <!-- JSで動的描画 -->
+                    </div>
+                    <p id="error-category" class="hidden mt-2.5 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> 利用区分を選択してください。
+                    </p>
+                </div>
+
+                <!-- ステップ 4: 使用目的（競技・種目） ＆ 参加者人数（ステッパー） -->
+                <div id="card-purpose" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">4</span>
+                            使用目的（種目）・参加者人数
+                        </h2>
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
+                    </div>
+
+                    <!-- 種目選択チップ -->
+                    <label class="block text-xs font-bold text-slate-700 mb-2">競技・使用目的を選択</label>
+                    <div id="purpose-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                        <!-- JSで動的描画 -->
+                    </div>
+
+                    <!-- 「その他」選択時や補足用の詳細目的 -->
+                    <div class="mb-5">
+                        <input type="text" id="entry-purpose-detail" placeholder="練習内容・大会名などの補足（任意：例 町内交流練習試合、全面利用、北面利用など）"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                    </div>
+
+                    <!-- 参加者人数（ステッパー操作対応） -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <label for="entry-participants" class="block text-xs font-bold text-slate-700 mb-2">
+                            参加者人数（指導者・保護者含む）
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <button type="button" onclick="adjustParticipants(-5)" class="tap-card px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200">-5</button>
+                            <button type="button" onclick="adjustParticipants(-1)" class="tap-card px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base border border-slate-200">-1</button>
+                            
+                            <div class="relative w-28 sm:w-32">
+                                <input type="number" id="entry-participants" value="10" min="1" max="999"
+                                    oninput="clearError('purpose')"
+                                    class="w-full py-2.5 px-3 text-center bg-gym-50/60 border-2 border-gym-500 rounded-xl text-xl font-bold text-gym-900 focus:outline-none">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gym-700 pointer-events-none">人</span>
+                            </div>
+
+                            <button type="button" onclick="adjustParticipants(1)" class="tap-card px-4 py-3 rounded-xl bg-gym-50 hover:bg-gym-100 text-gym-700 font-bold text-base border border-gym-200">+1</button>
+                            <button type="button" onclick="adjustParticipants(5)" class="tap-card px-3.5 py-3 rounded-xl bg-gym-50 hover:bg-gym-100 text-gym-700 font-bold text-sm border border-gym-200">+5</button>
+                            <button type="button" onclick="adjustParticipants(10)" class="tap-card px-3.5 py-3 rounded-xl bg-gym-50 hover:bg-gym-100 text-gym-700 font-bold text-sm border border-gym-200">+10</button>
+                        </div>
+                    </div>
+
+                    <p id="error-purpose" class="hidden mt-3 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> 使用目的を選択し、参加者人数を1人以上で入力してください。
+                    </p>
+                </div>
+
+                <!-- ステップ 5: 設備利用・備考（任意） -->
+                <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm font-bold">5</span>
+                            設備利用・備考（任意）
+                        </h2>
+                        <span class="px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-500 rounded-md">任意</span>
+                    </div>
+
+                    <!-- 設備利用チェックチップ -->
+                    <div id="facility-options" class="flex flex-wrap gap-2 mb-3.5">
+                        <!-- JSで動的描画 -->
+                    </div>
+
+                    <input type="text" id="entry-notes" placeholder="特記事項・破損報告・鍵の返却確認などがあれば入力してください"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                </div>
+
+                <!-- 送信・クリアボタン -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-6">
+                    <button type="button" onclick="resetEntryForm()" class="w-full sm:w-auto px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> 入力をクリア
+                    </button>
+
+                    <button type="submit" id="submit-btn" class="w-full sm:w-auto sm:min-w-[280px] px-8 py-4 bg-gradient-to-r from-gym-600 to-tealbrand-600 hover:from-gym-700 hover:to-tealbrand-700 text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg shadow-gym-600/25 hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>利用日誌に記録する</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- ビュー 2: 集計ダッシュボード ＆ 利用日誌台帳（管理者用）     -->
+        <!-- ======================================================== -->
+        <div id="view-dashboard" class="hidden space-y-6 animate-fade-in">
+
+            <!-- フィルター＆アクションバー -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <!-- 期間＆区分フィルター -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- 期間クイック切り替え -->
+                    <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                        <button type="button" onclick="setPeriodFilter('today')" id="filter-period-today" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">今日</button>
+                        <button type="button" onclick="setPeriodFilter('month')" id="filter-period-month" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-gym-700 shadow-xs">今月</button>
+                        <button type="button" onclick="setPeriodFilter('all')" id="filter-period-all" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">全期間</button>
+                    </div>
+
+                    <!-- 月指定セレクト -->
+                    <select id="filter-month-select" onchange="onMonthSelectChange(this.value)" aria-label="対象月選択"
+                        class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-gym-500">
+                    </select>
+
+                    <!-- 区分フィルター -->
+                    <select id="filter-category-select" onchange="renderDashboard()" aria-label="区分フィルター"
+                        class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-gym-500">
+                        <option value="all">すべての区分</option>
+                    </select>
+                </div>
+
+                <!-- 同期＆CSV出力ボタン -->
+                <div class="flex flex-wrap items-center gap-2 self-end lg:self-auto">
+                    <button type="button" onclick="syncFromCloud(true)" id="dash-sync-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-gym-50 hover:bg-gym-100 text-gym-800 border border-gym-200 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-95">
+                        <i class="fa-solid fa-arrows-rotate text-gym-600"></i>
+                        <span>最新同期</span>
+                    </button>
+                    <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all active:scale-95">
+                        <i class="fa-solid fa-file-csv text-emerald-400 text-base"></i>
+                        <span>CSV出力</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI サマリーカード (4枚) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- 1. 総利用件数 -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">総利用件数</span>
+                        <div class="w-8 h-8 rounded-lg bg-gym-50 text-gym-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpi-count" class="text-2xl sm:text-3xl font-bold text-slate-900">0</span>
+                        <span class="text-xs font-bold text-slate-500">組</span>
+                    </div>
+                </div>
+
+                <!-- 2. 延べ利用者数 -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">延べ利用者数</span>
+                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpi-people" class="text-2xl sm:text-3xl font-bold text-slate-900">0</span>
+                        <span class="text-xs font-bold text-slate-500">人</span>
+                    </div>
+                </div>
+
+                <!-- 3. 合計利用時間 -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">合計利用時間</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
+                            <i class="fa-regular fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpi-hours" class="text-2xl sm:text-3xl font-bold text-slate-900">0.0</span>
+                        <span class="text-xs font-bold text-slate-500">時間</span>
+                    </div>
+                </div>
+
+                <!-- 4. 最多利用種目 -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">最多利用種目</span>
+                        <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                    </div>
+                    <div class="truncate">
+                        <span id="kpi-top-purpose" class="text-lg sm:text-xl font-bold text-slate-900">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ビジュアル集計チャート (3カラム) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                
+                <!-- チャート1: 区分別 利用状況 -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-gym-600"></i>
+                        区分別 利用件数・人数
+                    </h3>
+                    <div id="chart-categories" class="space-y-3.5 flex-grow">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+
+                <!-- チャート2: 種目・目的別 利用ランキング -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-medal text-amber-500"></i>
+                        種目・目的別 利用ランキング
+                    </h3>
+                    <div id="chart-purposes" class="space-y-3.5 flex-grow">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+
+                <!-- チャート3: 時間帯別 稼働分布 -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-tealbrand-600"></i>
+                        時間帯別 稼働状況
+                    </h3>
+                    <div id="chart-timeslots" class="space-y-4 flex-grow justify-center flex flex-col">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 利用日誌一覧テーブル（デジタル台帳） -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-gym-600"></i>
+                            利用日誌一覧（台帳記録）
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">絞り込み条件に一致した記録を新しい順に表示しています。</p>
+                    </div>
+
+                    <!-- キーワード検索 -->
+                    <div class="relative w-full sm:w-64">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="table-search-input" oninput="renderDashboard()" placeholder="団体名・代表者・備考で検索..."
+                            class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-gym-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 whitespace-nowrap">
+                                <th class="py-3.5 px-4">使用日</th>
+                                <th class="py-3.5 px-4">時間帯 (時間)</th>
+                                <th class="py-3.5 px-4">使用団体名</th>
+                                <th class="py-3.5 px-4">区分</th>
+                                <th class="py-3.5 px-4">使用目的</th>
+                                <th class="py-3.5 px-4 text-right">人数</th>
+                                <th class="py-3.5 px-4">代表者</th>
+                                <th class="py-3.5 px-4">設備・備考</th>
+                                <th class="py-3.5 px-3 text-center">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logbook-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <!-- JSで動的描画 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- データ管理フッター -->
+                <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>※ クラウド連携設定時はGoogleスプレッドシートへ自動保存され、複数端末間で共有されます。</span>
+                    <button type="button" onclick="confirmClearAllData()" class="text-slate-400 hover:text-rose-600 font-semibold underline underline-offset-2 transition-colors">
+                        端末内キャッシュを消去する
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-400">
+            <p>社会体育館 デジタル利用日誌＆集計システム — ペーパーレス推進・施設管理支援</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- JavaScript アプリケーションロジック         -->
+    <!-- ========================================== -->
+    <script>
+        // ------------------------------------------
+        // 1. マスター定義＆クラウド連携設定
+        // ------------------------------------------
+        // ★全端末でURL設定不要にする場合は、ここにGASのウェブアプリURLを直接貼り付けてください
+        const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby76fo2xjiWnLqWlkKfHywcUI_NzdkC0atI-QSa05vcNtie_Zw0NSbtaOitoS-K80uK/exec';
+
+        const CATEGORIES = [
+            { id: 'general_in', label: '一般・成年（町内）', icon: 'fa-user-group', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', barColor: 'bg-emerald-500' },
+            { id: 'youth', label: '小中高・青少年', icon: 'fa-child-reaching', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200', barColor: 'bg-sky-500' },
+            { id: 'senior', label: '高齢者・障がい者', icon: 'fa-heart-pulse', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', barColor: 'bg-amber-500' },
+            { id: 'general_out', label: '一般（町外）', icon: 'fa-car-side', badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200', barColor: 'bg-indigo-500' },
+            { id: 'event', label: '大会・イベント', icon: 'fa-trophy', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200', barColor: 'bg-purple-500' },
+            { id: 'other', label: 'その他・行政利用', icon: 'fa-building', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200', barColor: 'bg-slate-500' }
+        ];
+
+        const PURPOSES = [
+            { id: 'tabletennis', label: '卓球', emoji: '🏓' },
+            { id: 'volleyball', label: 'バレーボール', emoji: '🏐' },
+            { id: 'badminton', label: 'バドミントン', emoji: '🏸' },
+            { id: 'basketball', label: 'バスケットボール', emoji: '🏀' },
+            { id: 'kids_badminton', label: 'キッズバドミントン', emoji: '👧' },
+            { id: 'futsal', label: 'フットサル・ミニサッカー', emoji: '⚽' },
+            { id: 'dance', label: '体操・ダンス', emoji: '🤸' },
+            { id: 'gakudo', label: '運動（学童）', emoji: '👩‍👧‍👦' },
+            { id: 'other', label: 'その他', emoji: '📋' }
+        ];
+
+        // よく利用する登録団体（ワンタップ自動補完用）
+        const PRESET_GROUPS = [
+            { name: '川口卓球教室 KTTS', rep: '佐藤 亘', category: 'youth', purpose: 'tabletennis', participants: 10 },
+            { name: '羽根るかい？', rep: '高橋 健悦', category: 'general_in', purpose: 'badminton', participants: 10 },
+            { name: '川口クラブ', rep: '越戸沢 友樹', category: 'general_in', purpose: 'tabletennis', participants: 5 },
+            { name: 'ソフトバレーボール', rep: '岩崎', category: 'general_in', purpose: 'volleyball', participants: 10 },
+            { name: 'バドミントンサークル', rep: '水上 三男', category: 'general_in', purpose: 'badminton', participants: 10 },
+            { name: 'スマイルキッズバドミントンサークル', rep: '青沼 雄太', category: 'youth', purpose: 'kids_badminton', participants: 15 },
+            { name: '第2川口学童', rep: '幅 由香里', category: 'youth', purpose: 'gakudo', participants: 30 }
+        ];
+
+        const FACILITIES = [
+            { id: 'lighting', label: '夜間照明' },
+            { id: 'ac', label: '冷暖房使用' },
+            { id: 'equipment', label: '競技用備品一式' },
+            { id: 'scoreboard', label: '得点板貸出' },
+            { id: 'mic', label: '放送・マイク設備' }
+        ];
+
+        const STORAGE_KEY = 'gym_logbook_records_v1';
+        const FACILITY_NAME_KEY = 'gym_facility_name_v1';
+        const GAS_URL_KEY = 'gym_gas_webapp_url_v1';
+
+        // ------------------------------------------
+        // 2. アプリケーション状態管理
+        // ------------------------------------------
+        let logRecords = [];
+        let selectedCategory = null;
+        let selectedPurpose = null;
+        let selectedFacilities = [];
+        let currentPeriodFilter = 'month';
+        let isSyncing = false;
+
+        function getGasUrl() {
+            return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_WEB_APP_URL || '').trim();
+        }
+
+        function getTodayStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // ------------------------------------------
+        // 3. 初期化処理
+        // ------------------------------------------
+        window.addEventListener('DOMContentLoaded', async () => {
+            initHeaderDate();
+            loadFacilityName();
+            initTimeSelects();
+            renderFormUI();
+            loadLocalRecords();
+            initFilters();
+            updateCountsAndBadges();
+            updateSyncStatusUI('idle');
+
+            if (getGasUrl()) {
+                await syncFromCloud(false);
+            }
+        });
+
+        function initHeaderDate() {
+            const d = new Date();
+            const days = ['日', '月', '火', '水', '木', '金', '土'];
+            const formatted = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${days[d.getDay()]})`;
+            document.getElementById('header-today-date').innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatted}`;
+            document.getElementById('entry-date').value = getTodayStr(0);
+        }
+
+        function loadFacilityName() {
+            const saved = localStorage.getItem(FACILITY_NAME_KEY);
+            if (saved) {
+                document.getElementById('facility-name-input').value = saved;
+            }
+        }
+
+        function saveFacilityName(val) {
+            const trimmed = val.trim() || '川口地区 社会体育館';
+            document.getElementById('facility-name-input').value = trimmed;
+            localStorage.setItem(FACILITY_NAME_KEY, trimmed);
+            showToast('施設名を保存しました', 'info');
+        }
+
+        function initTimeSelects() {
+            const startSel = document.getElementById('entry-start');
+            const endSel = document.getElementById('entry-end');
+            const times = [];
+
+            for (let h = 8; h <= 22; h++) {
+                for (let m of [0, 30]) {
+                    if (h === 8 && m === 0) continue;
+                    if (h === 22 && m === 30) continue;
+                    const hh = String(h).padStart(2, '0');
+                    const mm = String(m).padStart(2, '0');
+                    times.push(`${hh}:${mm}`);
+                }
+            }
+
+            const optionsHtml = times.map(t => `<option value="${t}">${t}</option>`).join('');
+            startSel.innerHTML = optionsHtml;
+            endSel.innerHTML = optionsHtml;
+
+            startSel.value = '09:00';
+            endSel.value = '12:00';
+            calculateDuration();
+        }
+
+        function renderFormUI() {
+            // 使用団体クイック入力チップ
+            const presetContainer = document.getElementById('preset-groups-container');
+            presetContainer.innerHTML = PRESET_GROUPS.map((g, idx) => `
+                <button type="button" onclick="applyPresetGroup(${idx})"
+                    class="tap-card px-3 py-1.5 rounded-lg bg-white hover:bg-gym-50 border border-slate-300 hover:border-gym-400 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-plus text-gym-600 text-[10px]"></i>
+                    <span>${g.name}</span>
+                </button>
+            `).join('');
+
+            // 利用区分タイル
+            const catGrid = document.getElementById('category-grid');
+            catGrid.innerHTML = CATEGORIES.map(cat => `
+                <button type="button" onclick="selectCategory('${cat.id}')" id="cat-btn-${cat.id}"
+                    class="tap-card p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-gym-400 text-left flex items-center gap-3 select-none">
+                    <div class="w-9 h-9 rounded-lg ${cat.badgeClass} flex items-center justify-center text-sm shrink-0">
+                        <i class="fa-solid ${cat.icon}"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 text-xs sm:text-sm leading-tight">${cat.label}</span>
+                </button>
+            `).join('');
+
+            // 使用目的チップ
+            const purposeGrid = document.getElementById('purpose-chips');
+            purposeGrid.innerHTML = PURPOSES.map(p => `
+                <button type="button" onclick="selectPurpose('${p.id}')" id="purpose-btn-${p.id}"
+                    class="tap-card p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-gym-400 flex items-center gap-2.5 text-left select-none">
+                    <span class="text-lg">${p.emoji}</span>
+                    <span class="font-bold text-slate-700 text-xs sm:text-sm truncate">${p.label}</span>
+                </button>
+            `).join('');
+
+            // 設備利用チェックチップ
+            const facContainer = document.getElementById('facility-options');
+            facContainer.innerHTML = FACILITIES.map(f => `
+                <button type="button" onclick="toggleFacility('${f.id}')" id="fac-btn-${f.id}"
+                    class="tap-card px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-600 text-xs font-bold flex items-center gap-1.5 select-none">
+                    <i id="fac-icon-${f.id}" class="fa-regular fa-square text-slate-400"></i>
+                    <span>${f.label}</span>
+                </button>
+            `).join('');
+        }
+
+        // ------------------------------------------
+        // 4. ローカル保存 ＆ クラウド同期 (GAS連携)
+        // ------------------------------------------
+        function loadLocalRecords() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    logRecords = Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    logRecords = [];
+                }
+            } else {
+                logRecords = [];
+            }
+        }
+
+        function saveLocalData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(logRecords));
+            updateCountsAndBadges();
+        }
+
+        function updateCountsAndBadges() {
+            const todayStr = getTodayStr(0);
+            const todayCount = logRecords.filter(r => r.date === todayStr).length;
+            document.getElementById('banner-today-count').textContent = todayCount;
+            document.getElementById('nav-total-badge').textContent = logRecords.length;
+        }
+
+        function updateSyncStatusUI(state) {
+            const gasUrl = getGasUrl();
+            const badge = document.getElementById('sync-status-badge');
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+
+            if (!gasUrl) {
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                text.textContent = '端末内保存（クラウド未設定）';
+                return;
+            }
+
+            if (state === 'syncing') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+                text.textContent = '同期中...';
+            } else if (state === 'error') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                text.textContent = '同期エラー（再試行可）';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                text.textContent = 'クラウド同期済み';
+            }
+        }
+
+        function openCloudSettingsModal() {
+            document.getElementById('gas-url-input').value = getGasUrl();
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+
+        function closeCloudSettingsModal() {
+            document.getElementById('cloud-modal').classList.add('hidden');
+        }
+
+        async function saveCloudSettings() {
+            const urlVal = document.getElementById('gas-url-input').value.trim();
+            localStorage.setItem(GAS_URL_KEY, urlVal);
+            closeCloudSettingsModal();
+            if (urlVal) {
+                showToast('クラウドURLを保存しました。データを同期します...', 'info');
+                await syncFromCloud(true);
+            } else {
+                updateSyncStatusUI('idle');
+                showToast('クラウド連携を解除しました（端末内保存モード）', 'info');
+            }
+        }
+
+        // GASから全記録を取得して同期
+        async function syncFromCloud(showNotification = false) {
+            const gasUrl = getGasUrl();
+            if (!gasUrl) {
+                if (showNotification) openCloudSettingsModal();
+                return;
+            }
+            if (isSyncing) return;
+
+            isSyncing = true;
+            updateSyncStatusUI('syncing');
+
+            try {
+                const res = await fetch(`${gasUrl}?action=list&_t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const json = await res.json();
+                if (json && Array.isArray(json.records)) {
+                    logRecords = json.records.map(r => ({
+                        ...r,
+                        id: Number(r.id) || r.id,
+                        duration: Number(r.duration) || 0,
+                        participants: Number(r.participants) || 0,
+                        facilities: Array.isArray(r.facilities) ? r.facilities : (typeof r.facilities === 'string' && r.facilities ? r.facilities.split(',') : [])
+                    }));
+                    saveLocalData();
+                    initFilters();
+                    if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
+                        renderDashboard();
+                    }
+                    updateSyncStatusUI('synced');
+                    if (showNotification) showToast(`クラウドから最新データ（${logRecords.length}件）を同期しました`, 'success');
+                } else {
+                    throw new Error('Invalid response format');
+                }
+            } catch (err) {
+                console.error('Cloud sync error:', err);
+                updateSyncStatusUI('error');
+                if (showNotification) showToast('クラウド同期に失敗しました。URLとGASの公開設定を確認してください。', 'error');
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        // GASへ新規登録または削除リクエストを送信
+        async function postToCloud(payload) {
+            const gasUrl = getGasUrl();
+            if (!gasUrl) return true;
+
+            updateSyncStatusUI('syncing');
+            try {
+                const res = await fetch(gasUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json && json.status === 'ok') {
+                    updateSyncStatusUI('synced');
+                    return true;
+                }
+                throw new Error(json?.message || 'Cloud save failed');
+            } catch (err) {
+                console.error('Cloud post error:', err);
+                updateSyncStatusUI('error');
+                return false;
+            }
+        }
+
+        // ------------------------------------------
+        // 5. フォーム入力操作ロジック
+        // ------------------------------------------
+        function setDateOffset(offset) {
+            document.getElementById('entry-date').value = getTodayStr(offset);
+        }
+
+        function applyTimeSlot(start, end, btnEl) {
+            document.getElementById('entry-start').value = start;
+            document.getElementById('entry-end').value = end;
+            calculateDuration();
+
+            document.querySelectorAll('.time-slot-btn').forEach(b => {
+                b.classList.remove('border-gym-600', 'bg-gym-50', 'ring-2', 'ring-gym-500/20');
+                b.classList.add('border-slate-200', 'bg-slate-50');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('border-slate-200', 'bg-slate-50');
+                btnEl.classList.add('border-gym-600', 'bg-gym-50', 'ring-2', 'ring-gym-500/20');
+            }
+        }
+
+        function calculateDuration() {
+            const start = document.getElementById('entry-start').value;
+            const end = document.getElementById('entry-end').value;
+            const badge = document.getElementById('duration-badge');
+            const err = document.getElementById('error-time');
+
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            const diffHours = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+
+            if (diffHours <= 0) {
+                badge.textContent = '時間設定エラー';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+                err.classList.remove('hidden');
+                return 0;
+            } else {
+                badge.textContent = `利用時間: ${diffHours.toFixed(1)} 時間`;
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200';
+                err.classList.add('hidden');
+                return diffHours;
+            }
+        }
+
+        function selectCategory(catId) {
+            selectedCategory = catId;
+            clearError('category');
+
+            CATEGORIES.forEach(c => {
+                const btn = document.getElementById(`cat-btn-${c.id}`);
+                if (c.id === catId) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
+                } else {
+                    btn.classList.add('border-slate-200', 'bg-white');
+                    btn.classList.remove('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
+                }
+            });
+        }
+
+        function selectPurpose(purposeId) {
+            selectedPurpose = purposeId;
+            clearError('purpose');
+
+            PURPOSES.forEach(p => {
+                const btn = document.getElementById(`purpose-btn-${p.id}`);
+                if (p.id === purposeId) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
+                } else {
+                    btn.classList.add('border-slate-200', 'bg-white');
+                    btn.classList.remove('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
+                }
+            });
+        }
+
+        function applyPresetGroup(index) {
+            const preset = PRESET_GROUPS[index];
+            if (!preset) return;
+
+            document.getElementById('entry-group-name').value = preset.name;
+            document.getElementById('entry-rep-name').value = preset.rep;
+            document.getElementById('entry-participants').value = preset.participants;
+            selectCategory(preset.category);
+            selectPurpose(preset.purpose);
+            clearError('group');
+            clearError('purpose');
+
+            showToast(`「${preset.name}」の情報を自動入力しました`, 'info');
+        }
+
+        function adjustParticipants(delta) {
+            const input = document.getElementById('entry-participants');
+            let current = parseInt(input.value, 10) || 0;
+            current = Math.max(1, Math.min(999, current + delta));
+            input.value = current;
+            clearError('purpose');
+        }
+
+        function toggleFacility(facId) {
+            const idx = selectedFacilities.indexOf(facId);
+            const btn = document.getElementById(`fac-btn-${facId}`);
+            const icon = document.getElementById(`fac-icon-${facId}`);
+
+            if (idx === -1) {
+                selectedFacilities.push(facId);
+                btn.classList.remove('border-slate-300', 'bg-slate-50', 'text-slate-600');
+                btn.classList.add('border-gym-600', 'bg-gym-600', 'text-white');
+                icon.className = 'fa-solid fa-square-check text-white';
+            } else {
+                selectedFacilities.splice(idx, 1);
+                btn.classList.add('border-slate-300', 'bg-slate-50', 'text-slate-600');
+                btn.classList.remove('border-gym-600', 'bg-gym-600', 'text-white');
+                icon.className = 'fa-regular fa-square text-slate-400';
+            }
+        }
+
+        function clearError(section) {
+            const errEl = document.getElementById(`error-${section}`);
+            if (errEl) errEl.classList.add('hidden');
+        }
+
+        // ------------------------------------------
+        // 6. 日誌の登録送信処理
+        // ------------------------------------------
+        document.getElementById('log-entry-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const dateVal = document.getElementById('entry-date').value;
+            const startVal = document.getElementById('entry-start').value;
+            const endVal = document.getElementById('entry-end').value;
+            const duration = calculateDuration();
+            const groupName = document.getElementById('entry-group-name').value.trim();
+            const repName = document.getElementById('entry-rep-name').value.trim();
+            const purposeDetail = document.getElementById('entry-purpose-detail').value.trim();
+            const participants = parseInt(document.getElementById('entry-participants').value, 10);
+            const notes = document.getElementById('entry-notes').value.trim();
+
+            let firstInvalidEl = null;
+
+            if (!dateVal || duration <= 0) {
+                document.getElementById('error-time').classList.remove('hidden');
+                firstInvalidEl = document.getElementById('card-datetime');
+            }
+            if (!groupName || !repName) {
+                document.getElementById('error-group').classList.remove('hidden');
+                if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-group');
+            }
+            if (!selectedCategory) {
+                document.getElementById('error-category').classList.remove('hidden');
+                if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-category');
+            }
+            if (!selectedPurpose || isNaN(participants) || participants < 1) {
+                document.getElementById('error-purpose').classList.remove('hidden');
+                if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-purpose');
+            }
+
+            if (firstInvalidEl) {
+                firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstInvalidEl.classList.remove('animate-shake');
+                void firstInvalidEl.offsetWidth;
+                firstInvalidEl.classList.add('animate-shake');
+                showToast('未入力または入力誤りの項目があります', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            const newRecord = {
+                id: Date.now(),
+                date: dateVal,
+                start: startVal,
+                end: endVal,
+                duration: duration,
+                category: selectedCategory,
+                groupName: groupName,
+                purpose: selectedPurpose,
+                purposeDetail: purposeDetail,
+                participants: participants,
+                repName: repName,
+                facilities: [...selectedFacilities],
+                notes: notes
+            };
+
+            logRecords.unshift(newRecord);
+            saveLocalData();
+            initFilters();
+
+            if (getGasUrl()) {
+                const ok = await postToCloud({ action: 'add', record: newRecord });
+                if (ok) {
+                    showToast(`「${groupName}」の日誌をクラウドに記録しました！`, 'success');
+                } else {
+                    showToast(`端末に保存しましたが、クラウド送信に失敗しました`, 'error');
+                }
+            } else {
+                showToast(`「${groupName}」の利用日誌を記録しました！`, 'success');
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-70');
+            resetEntryForm(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        function resetEntryForm(silent = false) {
+            document.getElementById('entry-date').value = getTodayStr(0);
+            document.getElementById('entry-start').value = '09:00';
+            document.getElementById('entry-end').value = '12:00';
+            calculateDuration();
+
+            document.querySelectorAll('.time-slot-btn').forEach(b => {
+                b.classList.remove('border-gym-600', 'bg-gym-50', 'ring-2', 'ring-gym-500/20');
+                b.classList.add('border-slate-200', 'bg-slate-50');
+            });
+
+            selectedCategory = null;
+            selectedPurpose = null;
+            selectedFacilities = [];
+
+            document.getElementById('entry-group-name').value = '';
+            document.getElementById('entry-rep-name').value = '';
+            document.getElementById('entry-purpose-detail').value = '';
+            document.getElementById('entry-participants').value = '10';
+            document.getElementById('entry-notes').value = '';
+
+            renderFormUI();
+            ['time', 'category', 'group', 'purpose'].forEach(clearError);
+
+            if (!silent) {
+                showToast('入力フォームをクリアしました', 'info');
+            }
+        }
+
+        // ------------------------------------------
+        // 7. ビュー切り替え（入力画面 ⇔ 集計ダッシュボード）
+        // ------------------------------------------
+        async function switchView(viewName) {
+            const btnEntry = document.getElementById('tab-btn-entry');
+            const btnDash = document.getElementById('tab-btn-dashboard');
+            const viewEntry = document.getElementById('view-entry');
+            const viewDash = document.getElementById('view-dashboard');
+
+            if (viewName === 'entry') {
+                btnEntry.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-white text-gym-700 shadow-sm';
+                btnDash.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                viewDash.classList.add('hidden');
+                viewEntry.classList.remove('hidden');
+            } else {
+                btnDash.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-white text-gym-700 shadow-sm';
+                btnEntry.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                viewEntry.classList.add('hidden');
+                viewDash.classList.remove('hidden');
+                renderDashboard();
+                if (getGasUrl()) {
+                    await syncFromCloud(false);
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ------------------------------------------
+        // 8. 集計ダッシュボードのフィルター・描画
+        // ------------------------------------------
+        function initFilters() {
+            const catSelect = document.getElementById('filter-category-select');
+            const currentCat = catSelect.value || 'all';
+            catSelect.innerHTML = `<option value="all">すべての区分</option>` +
+                CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            catSelect.value = currentCat;
+
+            const monthSet = new Set([getTodayStr(0).slice(0, 7)]);
+            logRecords.forEach(r => {
+                if (r.date && r.date.length >= 7) monthSet.add(r.date.slice(0, 7));
+            });
+            const months = Array.from(monthSet).sort().reverse();
+            const monthSelect = document.getElementById('filter-month-select');
+            monthSelect.innerHTML = months.map(m => {
+                const [y, mo] = m.split('-');
+                return `<option value="${m}">${y}年${Number(mo)}月</option>`;
+            }).join('');
+        }
+
+        function setPeriodFilter(period) {
+            currentPeriodFilter = period;
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.className = 'period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            });
+            const activeBtn = document.getElementById(`filter-period-${period}`);
+            if (activeBtn) {
+                activeBtn.className = 'period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-gym-700 shadow-xs';
+            }
+            if (period === 'month') {
+                document.getElementById('filter-month-select').value = getTodayStr(0).slice(0, 7);
+            }
+            renderDashboard();
+        }
+
+        function onMonthSelectChange(monthVal) {
+            currentPeriodFilter = 'custom';
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.className = 'period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            });
+            renderDashboard();
+        }
+
+        function getFilteredRecords() {
+            const todayStr = getTodayStr(0);
+            const currentMonthStr = todayStr.slice(0, 7);
+            const selectedMonth = document.getElementById('filter-month-select').value;
+            const selectedCat = document.getElementById('filter-category-select').value;
+            const keyword = document.getElementById('table-search-input').value.trim().toLowerCase();
+
+            return logRecords.filter(r => {
+                if (currentPeriodFilter === 'today' && r.date !== todayStr) return false;
+                if (currentPeriodFilter === 'month' && !r.date.startsWith(currentMonthStr)) return false;
+                if (currentPeriodFilter === 'custom' && !r.date.startsWith(selectedMonth)) return false;
+
+                if (selectedCat !== 'all' && r.category !== selectedCat) return false;
+
+                if (keyword) {
+                    const targetText = `${r.groupName} ${r.repName} ${r.purposeDetail} ${r.notes}`.toLowerCase();
+                    if (!targetText.includes(keyword)) return false;
+                }
+
+                return true;
+            }).sort((a, b) => {
+                if (a.date !== b.date) return b.date.localeCompare(a.date);
+                return b.start.localeCompare(a.start);
+            });
+        }
+
+        function renderDashboard() {
+            const filtered = getFilteredRecords();
+
+            const totalCount = filtered.length;
+            const totalPeople = filtered.reduce((sum, r) => sum + (Number(r.participants) || 0), 0);
+            const totalHours = filtered.reduce((sum, r) => sum + (Number(r.duration) || 0), 0);
+
+            document.getElementById('kpi-count').textContent = totalCount.toLocaleString();
+            document.getElementById('kpi-people').textContent = totalPeople.toLocaleString();
+            document.getElementById('kpi-hours').textContent = totalHours.toFixed(1);
+
+            if (totalCount === 0) {
+                document.getElementById('kpi-top-purpose').textContent = '-';
+            } else {
+                const pMap = {};
+                filtered.forEach(r => { pMap[r.purpose] = (pMap[r.purpose] || 0) + 1; });
+                const topPid = Object.keys(pMap).sort((a, b) => pMap[b] - pMap[a])[0];
+                const topObj = PURPOSES.find(p => p.id === topPid);
+                document.getElementById('kpi-top-purpose').textContent = topObj ? `${topObj.emoji} ${topObj.label}` : '-';
+            }
+
+            // チャート1: 区分別
+            const catChartEl = document.getElementById('chart-categories');
+            if (totalCount === 0) {
+                catChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
+            } else {
+                catChartEl.innerHTML = CATEGORIES.map(cat => {
+                    const items = filtered.filter(r => r.category === cat.id);
+                    const count = items.length;
+                    const ppl = items.reduce((s, r) => s + r.participants, 0);
+                    const pct = Math.round((count / totalCount) * 100);
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-700">${cat.label}</span>
+                                <span class="text-slate-500">${count}組 / ${ppl}人 <span class="text-slate-800">(${pct}%)</span></span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${cat.barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // チャート2: 種目別
+            const purChartEl = document.getElementById('chart-purposes');
+            if (totalCount === 0) {
+                purChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
+            } else {
+                const ranked = PURPOSES.map(p => {
+                    const items = filtered.filter(r => r.purpose === p.id);
+                    return {
+                        ...p,
+                        count: items.length,
+                        people: items.reduce((s, r) => s + r.participants, 0)
+                    };
+                }).filter(p => p.count > 0).sort((a, b) => b.count - a.count);
+
+                purChartEl.innerHTML = ranked.map((p, idx) => {
+                    const pct = Math.round((p.count / totalCount) * 100);
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-700">
+                                    <span class="inline-block w-4 text-slate-400">${idx + 1}.</span>
+                                    ${p.emoji} ${p.label}
+                                </span>
+                                <span class="text-gym-700">${p.count}組 <span class="text-slate-400 font-normal">(${p.people}人)</span></span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-gym-500 to-tealbrand-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // チャート3: 時間帯別
+            const timeChartEl = document.getElementById('chart-timeslots');
+            if (totalCount === 0) {
+                timeChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
+            } else {
+                const slots = [
+                    { label: '午前帯（〜12:00開始）', icon: 'fa-sun text-amber-500', color: 'bg-amber-400', count: 0, hours: 0 },
+                    { label: '午後帯（12:00〜17:00開始）', icon: 'fa-cloud-sun text-sky-500', color: 'bg-sky-500', count: 0, hours: 0 },
+                    { label: '夜間帯（17:00〜開始）', icon: 'fa-moon text-indigo-500', color: 'bg-indigo-500', count: 0, hours: 0 }
+                ];
+
+                filtered.forEach(r => {
+                    const startHour = parseInt(r.start.split(':')[0], 10);
+                    if (startHour < 12) {
+                        slots[0].count++;
+                        slots[0].hours += r.duration;
+                    } else if (startHour < 17) {
+                        slots[1].count++;
+                        slots[1].hours += r.duration;
+                    } else {
+                        slots[2].count++;
+                        slots[2].hours += r.duration;
+                    }
+                });
+
+                timeChartEl.innerHTML = slots.map(s => {
+                    const pct = Math.round((s.count / totalCount) * 100);
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                                <span class="text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid ${s.icon}"></i> ${s.label}
+                                </span>
+                                <span class="text-slate-800">${s.count}組 <span class="text-slate-400 font-normal">(${s.hours.toFixed(1)}h)</span></span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                                <div class="h-full ${s.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // テーブル描画（使用団体名と区分の表示順も入力フォームに合わせて統一）
+            const tbody = document.getElementById('logbook-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 text-center text-slate-400">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
+                            表示する利用記録がありません。「利用日誌の入力」タブから新規記録を入力してください。
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const catObj = CATEGORIES.find(c => c.id === r.category) || CATEGORIES[5];
+                const purObj = PURPOSES.find(p => p.id === r.purpose) || PURPOSES[PURPOSES.length - 1];
+                const facLabels = (r.facilities || []).map(fid => FACILITIES.find(f => f.id === fid)?.label).filter(Boolean);
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="py-3.5 px-4 font-semibold text-slate-700 whitespace-nowrap">${escapeHTML(r.date)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="font-bold text-slate-800">${escapeHTML(r.start)}〜${escapeHTML(r.end)}</div>
+                            <div class="text-[11px] text-slate-400">${Number(r.duration).toFixed(1)}時間</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900 min-w-[140px]">${escapeHTML(r.groupName)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${catObj.badgeClass}">
+                                ${catObj.label}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-800 whitespace-nowrap">${purObj.emoji} ${purObj.label}</div>
+                            ${r.purposeDetail ? `<div class="text-[11px] text-slate-500 truncate max-w-[160px]">${escapeHTML(r.purposeDetail)}</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-bold text-slate-800 whitespace-nowrap">${r.participants}人</td>
+                        <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap">${escapeHTML(r.repName)}</td>
+                        <td class="py-3.5 px-4 max-w-[200px]">
+                            ${facLabels.length > 0 ? `<div class="flex flex-wrap gap-1 mb-1">${facLabels.map(l => `<span class="px-1.5 py-0.5 text-[10px] bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200 rounded font-semibold">${l}</span>`).join('')}</div>` : ''}
+                            ${r.notes ? `<div class="text-xs text-slate-500 truncate" title="${escapeHTML(r.notes)}">${escapeHTML(r.notes)}</div>` : '<span class="text-slate-300">-</span>'}
+                        </td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            <button type="button" onclick="confirmDeleteRecord(${r.id}, '${escapeHTML(r.groupName)}')" 
+                                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="この記録を削除">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ------------------------------------------
+        // 9. CSVエクスポート機能
+        // ------------------------------------------
+        function exportToCSV() {
+            const filtered = getFilteredRecords();
+            if (filtered.length === 0) {
+                showToast('出力対象のデータがありません', 'error');
+                return;
+            }
+
+            const facilityName = document.getElementById('facility-name-input').value || '社会体育館';
+            const headers = ['使用日', '開始時刻', '終了時刻', '利用時間(h)', '使用団体名', '利用区分', '使用目的(種目)', '目的詳細', '参加者人数(人)', '代表者氏名', '設備利用', '備考'];
+
+            const rows = filtered.map(r => {
+                const catLabel = CATEGORIES.find(c => c.id === r.category)?.label || '';
+                const purLabel = PURPOSES.find(p => p.id === r.purpose)?.label || '';
+                const facStr = (r.facilities || []).map(fid => FACILITIES.find(f => f.id === fid)?.label || '').filter(Boolean).join('・');
+
+                return [
+                    `"${r.date}"`,
+                    `"${r.start}"`,
+                    `"${r.end}"`,
+                    Number(r.duration).toFixed(1),
+                    `"${(r.groupName || '').replace(/"/g, '""')}"`,
+                    `"${catLabel}"`,
+                    `"${purLabel}"`,
+                    `"${(r.purposeDetail || '').replace(/"/g, '""')}"`,
+                    r.participants,
+                    `"${(r.repName || '').replace(/"/g, '""')}"`,
+                    `"${facStr}"`,
+                    `"${(r.notes || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+
+            const csvContent = '﻿' + [headers.join(','), ...rows].join('
+');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${facilityName}_利用日誌集計_${getTodayStr(0)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`${filtered.length}件の日誌データをCSV出力しました`, 'success');
+        }
+
+        // ------------------------------------------
+        // 10. 削除・リセット用カスタムモーダル＆ユーティリティ
+        // ------------------------------------------
+        let pendingModalAction = null;
+
+        function openModal({ title, message, confirmText, isDanger = true, onConfirm }) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.textContent = confirmText;
+
+            if (isDanger) {
+                confirmBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition-colors';
+            } else {
+                confirmBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gym-600 hover:bg-gym-700 shadow-sm transition-colors';
+            }
+
+            pendingModalAction = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingModalAction = null;
+        }
+
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if (typeof pendingModalAction === 'function') {
+                pendingModalAction();
+            }
+            closeModal();
+        });
+
+        function confirmDeleteRecord(id, groupName) {
+            openModal({
+                title: '日誌記録の削除',
+                message: `「${groupName}」の利用記録を日誌台帳から削除してもよろしいですか？`,
+                confirmText: '削除する',
+                isDanger: true,
+                onConfirm: async () => {
+                    logRecords = logRecords.filter(r => r.id !== id);
+                    saveLocalData();
+                    renderDashboard();
+                    if (getGasUrl()) {
+                        await postToCloud({ action: 'delete', id: id });
+                    }
+                    showToast('記録を削除しました', 'info');
+                }
+            });
+        }
+
+        function confirmClearAllData() {
+            if (logRecords.length === 0) {
+                showToast('消去するデータがありません', 'info');
+                return;
+            }
+            openModal({
+                title: '端末内キャッシュの消去',
+                message: `この端末のブラウザ内に保存されている記録（${logRecords.length}件）を消去しますか？（クラウド上のスプレッドシートデータは消去されません）`,
+                confirmText: '消去する',
+                isDanger: true,
+                onConfirm: () => {
+                    logRecords = [];
+                    saveLocalData();
+                    initFilters();
+                    renderDashboard();
+                    showToast('端末内のデータを消去しました', 'info');
+                }
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-gym-700 text-white border border-gym-600',
+                error: 'bg-rose-600 text-white border border-rose-500',
+                info: 'bg-slate-800 text-white border border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `${styles[type]} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+    </script>
+</body>
+</html>

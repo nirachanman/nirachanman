@@ -355,7 +355,7 @@
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
                                     <i class="fa-solid fa-users"></i>
                                 </span>
-                                <input type="text" id="entry-group-name" placeholder="例：みどりミニバスクラブ"
+                                <input type="text" id="entry-group-name" placeholder="例：川口スポ協クラブ"
                                     oninput="clearError('group')"
                                     class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
                             </div>
@@ -709,6 +709,8 @@
             { id: 'kids_badminton', label: 'キッズバドミントン', emoji: '👧' },
             { id: 'futsal', label: 'フットサル・ミニサッカー', emoji: '⚽' },
             { id: 'dance', label: '体操・ダンス', emoji: '🤸' },
+            { id: 'molkky', label: 'モルック', emoji: '🪵' },
+            { id: 'groundgolf', label: 'グラウンドゴルフ', emoji: '⛳' },
             { id: 'gakudo', label: '運動（学童）', emoji: '👩‍👧‍👦' },
             { id: 'other', label: 'その他', emoji: '📋' }
         ];
@@ -716,12 +718,14 @@
         // よく利用する登録団体（ワンタップ自動補完用）
         const PRESET_GROUPS = [
             { name: '川口卓球教室 KTTS', rep: '佐藤 亘', category: 'youth', purpose: 'tabletennis', participants: 10 },
-            { name: '羽根るかい？', rep: '高橋 健悦', category: 'general_in', purpose: 'badminton', participants: 10 },
+            { name: '羽根るかい？', rep: '岩崎 仁', category: 'general_in', purpose: 'badminton', participants: 10 },
             { name: '川口クラブ', rep: '越戸沢 友樹', category: 'general_in', purpose: 'tabletennis', participants: 5 },
-            { name: 'ソフトバレーボール', rep: '岩崎', category: 'general_in', purpose: 'volleyball', participants: 10 },
+            { name: 'ソフトバレーボール', rep: '岩﨑 千恵子', category: 'general_in', purpose: 'volleyball', participants: 10 },
             { name: 'バドミントンサークル', rep: '水上 三男', category: 'general_in', purpose: 'badminton', participants: 10 },
             { name: 'スマイルキッズバドミントクラブ', rep: '青沼 雄太', category: 'youth', purpose: 'kids_badminton', participants: 15 },
-            { name: '第2川口学童', rep: '幅 由香里', category: 'youth', purpose: 'gakudo', participants: 30 }
+            { name: 'モルック友の会', rep: '村木 栄', category: 'general_in', purpose: 'molkky', participants: 15 },
+            { name: 'グラウンドゴルフ愛好会', rep: '村木 栄', category: 'general_in', purpose: 'groundgolf', participants: 15 },
+            { name: '第2川口学童', rep: '幅 由加利/澤屋敷 麻里子', category: 'youth', purpose: 'gakudo', participants: 30 }
         ];
 
         const FACILITIES = [

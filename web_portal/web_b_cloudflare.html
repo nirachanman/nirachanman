@@ -110,7 +110,7 @@
     <section class="flex-1 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 id="activeCategoryTitle" class="text-lg font-bold text-slate-800 dark:text-white">情報</h2>
+          <h2 id="activeCategoryTitle" class="text-lg font-bold text-slate-800 dark:text-white">📂 毎日見る</h2>
           <p id="dragGuideText" class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">操作ボタンONでドラッグ＆ドロップ並び替え可能</p>
         </div>
         <div class="text-sm text-slate-500 dark:text-gray-400" id="resultStats">0 件</div>
@@ -148,17 +148,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-gray-400 mb-1">カテゴリ</label>
-            <select id="formCategory" class="w-full px-3 py-2 bg-slate-200/70 dark:bg-gray-900 border border-slate-300 dark:border-gray-700 rounded-xl text-sm text-slate-800 dark:text-white">
-              <option value="情報">情報</option>
-              <option value="インターネット">インターネット</option>
-              <option value="仕事">仕事</option>
-              <option value="日常">日常</option>
-              <option value="学習|プログラミング">学習|プログラミング</option>
-              <option value="エンタメ">エンタメ</option>
-              <option value="趣味">趣味</option>
-              <option value="後で読む">後で読む</option>
-              <option value="Fire TV Stick">Fire TV Stick</option>
-            </select>
+            <select id="formCategory" class="w-full px-3 py-2 bg-slate-200/70 dark:bg-gray-900 border border-slate-300 dark:border-gray-700 rounded-xl text-sm text-slate-800 dark:text-white"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold uppercase text-slate-500 dark:text-gray-400 mb-1">タグ</label>
@@ -185,8 +175,30 @@
     // ★★★★ Cloudflare Workers の URLを設定 ★★★★
     const WORKER_URL = 'https://dawn-pine-9503.yajirobe-einstein.workers.dev';
 
+    // カテゴリー定義
+    const CATEGORIES = [
+      '📂 毎日見る',
+      '📂 ニュース・メディア',
+      '📂 SNS・コミュニティ',
+      '📂 IT・開発',
+      '📂 AI・生成AI',
+      '📂 クラウド・ストレージ',
+      '📂 趣味・娯楽',
+      '📂 音楽・ラジオ',
+      '📂 動画・配信',
+      '📂 ショッピング',
+      '📂 仕事・ビジネス',
+      '📂 学習・教育',
+      '📂 行政・公共サービス',
+      '📂 交通・旅行',
+      '📂 健康・医療',
+      '📂 自宅・生活',
+      '📂 資料・アーカイブ',
+      '📂 後で読む'
+    ];
+
     let bookmarks = [];
-    let selectedCategory = '情報';
+    let selectedCategory = '📂 毎日見る';
     let searchQuery = '';
     let showActionButtons = false;
 
@@ -198,10 +210,20 @@
       if (localStorage.getItem('show_action_buttons') === 'true') {
         showActionButtons = true;
       }
+      populateCategorySelect();
       updateEditToggleUI();
       await loadFromCloudflare();
       renderApp();
     };
+
+    function populateCategorySelect(extraCategory = null) {
+      const select = document.getElementById('formCategory');
+      const list = [...CATEGORIES];
+      if (extraCategory && !list.includes(extraCategory)) {
+        list.push(extraCategory);
+      }
+      select.innerHTML = list.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+    }
 
     function toggleEditButtons() {
       showActionButtons = !showActionButtons;
@@ -350,7 +372,7 @@
       const categoryList = document.getElementById('categoryList');
       document.getElementById('totalCount').innerText = bookmarks.length;
 
-      const cats = ['すべて', '情報', 'インターネット', '仕事', '日常', '学習|プログラミング', 'エンタメ', '趣味', '後で読む', 'Fire TV Stick'];
+      const cats = ['すべて', ...CATEGORIES];
 
       categoryList.innerHTML = cats.map(cat => {
         const count = cat === 'すべて' ? bookmarks.length : bookmarks.filter(b => b.category === cat).length;
@@ -362,8 +384,8 @@
                 ? 'bg-brand-600 text-white font-semibold shadow-sm' 
                 : 'text-slate-600 dark:text-gray-300 hover:bg-slate-300/50 dark:hover:bg-gray-800'
             }">
-            <span>${cat}</span>
-            <span class="text-xs ${isActive ? 'bg-brand-700 text-white' : 'bg-slate-300 dark:bg-gray-700 text-slate-700 dark:text-gray-300'} px-2 py-0.5 rounded-full">${count}</span>
+            <span class="truncate">${escapeHtml(cat)}</span>
+            <span class="text-xs shrink-0 ml-2 ${isActive ? 'bg-brand-700 text-white' : 'bg-slate-300 dark:bg-gray-700 text-slate-700 dark:text-gray-300'} px-2 py-0.5 rounded-full">${count}</span>
           </button>
         `;
       }).join('');
@@ -432,7 +454,7 @@
               ${b.note ? `<a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="no-underline block"><p class="text-xs text-slate-600 dark:text-gray-300 my-2 line-clamp-2">${escapeHtml(b.note)}</p></a>` : ''}
             </div>
             <div class="pt-3 mt-2 border-t border-slate-300/60 dark:border-gray-700/50 flex items-center justify-between">
-              <span class="text-[11px] font-medium bg-slate-300/60 dark:bg-gray-700 text-slate-600 dark:text-gray-300 px-2 py-0.5 rounded-md">${b.category}</span>
+              <span class="text-[11px] font-medium bg-slate-300/60 dark:bg-gray-700 text-slate-600 dark:text-gray-300 px-2 py-0.5 rounded-md">${escapeHtml(b.category)}</span>
               <a href="${b.url}" target="_blank" rel="noopener noreferrer" draggable="false" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">開く <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>
             </div>
           </div>
@@ -484,10 +506,13 @@
 
     function openModal(editId = null) {
       const modal = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
       document.getElementById('bookmarkForm').reset();
       if (editId) {
         const item = bookmarks.find(b => b.id === editId);
         if (item) {
+          modalTitle.innerText = 'ブックマーク編集';
+          populateCategorySelect(item.category);
           document.getElementById('bookmarkId').value = item.id;
           document.getElementById('formTitle').value = item.title;
           document.getElementById('formUrl').value = item.url;
@@ -496,7 +521,12 @@
           document.getElementById('formNote').value = item.note || '';
         }
       } else {
+        modalTitle.innerText = 'ブックマーク追加';
+        populateCategorySelect();
         document.getElementById('bookmarkId').value = '';
+        if (CATEGORIES.includes(selectedCategory)) {
+          document.getElementById('formCategory').value = selectedCategory;
+        }
       }
       modal.classList.remove('hidden');
     }

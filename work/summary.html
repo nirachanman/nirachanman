@@ -305,10 +305,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
-                <button type="button" onclick="restoreDefaultPresets()"
-                    class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-1">
-                    <i class="fa-solid fa-rotate-left"></i> 初期リストに戻す
-                </button>
+
                 <button type="button" onclick="closePresetModal()"
                     class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
                     完了・閉じる
@@ -1963,15 +1960,6 @@
                 resetPresetEditForm();
             }
             showToast(`「${target.name}」を削除しました`, 'info');
-        }
-
-        function restoreDefaultPresets() {
-            const defaults = DEFAULT_PRESET_GROUPS.map(item => ({ ...item }));
-            savePresetGroups(defaults);
-            renderFormUI();
-            renderPresetManageList();
-            resetPresetEditForm();
-            showToast('登録団体を初期リストに戻しました', 'info');
         }
 
         function renderPresetManageList() {

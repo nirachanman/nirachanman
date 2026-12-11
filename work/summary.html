@@ -342,7 +342,7 @@
             <form id="log-entry-form" novalidate class="space-y-6">
 
                 <!-- ステップ 1: 使用日 ＆ 使用時間帯 -->
-                <div id="card-datetime" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                <div id="card-datetime" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">1</span>
@@ -364,7 +364,7 @@
                                     </div>
                                 </div>
                                 <input type="date" id="entry-date" required
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                                    class="w-full px-3.5 py-2.5 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
                             </div>
 
                             <!-- 時間帯クイック枠 -->
@@ -404,14 +404,14 @@
                                     <div class="flex items-center justify-between gap-2">
                                         <label for="entry-start" class="text-xs font-bold text-slate-700 shrink-0">開始時刻</label>
                                         <select id="entry-start" onchange="onManualTimeChange()" aria-label="開始時刻"
-                                            class="w-36 sm:w-40 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 font-bold text-base focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                                            class="w-36 sm:w-40 px-3.5 py-2 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
                                         </select>
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5">
                                         <span class="text-xs text-slate-500 font-semibold whitespace-nowrap shrink-0">開始微調整:</span>
                                         <div class="grid grid-cols-4 gap-1.5 flex-1">
-                                            <button type="button" onclick="shiftTime('start', -30)" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap text-center transition-colors">-30分</button>
-                                            <button type="button" onclick="shiftTime('start', -15)" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap text-center transition-colors">-15分</button>
+                                            <button type="button" onclick="shiftTime('start', -30)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">-30分</button>
+                                            <button type="button" onclick="shiftTime('start', -15)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">-15分</button>
                                             <button type="button" onclick="shiftTime('start', 15)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">+15分</button>
                                             <button type="button" onclick="shiftTime('start', 30)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">+30分</button>
                                         </div>
@@ -426,7 +426,7 @@
                                     <div class="flex items-center justify-between gap-2">
                                         <label for="entry-end" class="text-xs font-bold text-slate-700 shrink-0">終了時刻</label>
                                         <select id="entry-end" onchange="onManualTimeChange()" aria-label="終了時刻"
-                                            class="w-36 sm:w-40 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-slate-800 font-bold text-base focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                                            class="w-36 sm:w-40 px-3.5 py-2 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
                                         </select>
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5">
@@ -434,8 +434,8 @@
                                         <div class="grid grid-cols-4 gap-1.5 flex-1">
                                             <button type="button" onclick="shiftTime('end', -30)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">-30分</button>
                                             <button type="button" onclick="shiftTime('end', -15)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">-15分</button>
-                                            <button type="button" onclick="shiftTime('end', 15)" class="py-1.5 px-1 rounded-lg bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs font-bold whitespace-nowrap text-center transition-colors">+15分</button>
-                                            <button type="button" onclick="shiftTime('end', 30)" class="py-1.5 px-1 rounded-lg bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 border border-tealbrand-200 text-xs font-bold whitespace-nowrap text-center transition-colors">+30分</button>
+                                            <button type="button" onclick="shiftTime('end', 15)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">+15分</button>
+                                            <button type="button" onclick="shiftTime('end', 30)" class="py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold whitespace-nowrap text-center transition-colors">+30分</button>
                                         </div>
                                     </div>
                                 </div>
@@ -449,7 +449,7 @@
                 </div>
 
                 <!-- ステップ 2: 使用団体名 ＆ 代表者氏名（旧ステップ3と入れ替え） -->
-                <div id="card-group" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                <div id="card-group" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">2</span>
@@ -486,8 +486,8 @@
                                     <i class="fa-solid fa-users"></i>
                                 </span>
                                 <input type="text" id="entry-group-name" placeholder="例：川口スポ協クラブ"
-                                    oninput="clearError('group')"
-                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                                    oninput="clearError('group'); updateRequiredInputStyles();"
+                                    class="required-text-input w-full pl-10 pr-4 py-3 bg-amber-50/90 border-2 border-amber-400 rounded-xl text-slate-900 font-semibold placeholder:text-amber-700/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base transition-colors">
                             </div>
                         </div>
 
@@ -500,8 +500,8 @@
                                     <i class="fa-regular fa-id-card"></i>
                                 </span>
                                 <input type="text" id="entry-rep-name" placeholder="例：高橋 健一"
-                                    oninput="clearError('group')"
-                                    class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                                    oninput="clearError('group'); updateRequiredInputStyles();"
+                                    class="required-text-input w-full pl-10 pr-4 py-3 bg-amber-50/90 border-2 border-amber-400 rounded-xl text-slate-900 font-semibold placeholder:text-amber-700/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base transition-colors">
                             </div>
                         </div>
                     </div>
@@ -511,7 +511,7 @@
                 </div>
 
                 <!-- ステップ 3: 利用区分（旧ステップ2と入れ替え） -->
-                <div id="card-category" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                <div id="card-category" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">3</span>
@@ -530,7 +530,7 @@
                 </div>
 
                 <!-- ステップ 4: 使用目的（競技・種目） ＆ 参加者人数（ステッパー） -->
-                <div id="card-purpose" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                <div id="card-purpose" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">4</span>
@@ -567,9 +567,9 @@
                                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gym-700 pointer-events-none">人</span>
                             </div>
 
-                            <button type="button" onclick="adjustParticipants(1)" class="tap-card px-4 py-3 rounded-xl bg-gym-50 hover:bg-gym-100 text-gym-700 font-bold text-base border border-gym-200">+1</button>
-                            <button type="button" onclick="adjustParticipants(5)" class="tap-card px-3.5 py-3 rounded-xl bg-gym-50 hover:bg-gym-100 text-gym-700 font-bold text-sm border border-gym-200">+5</button>
-                            <button type="button" onclick="adjustParticipants(10)" class="tap-card px-3.5 py-3 rounded-xl bg-gym-50 hover:bg-gym-100 text-gym-700 font-bold text-sm border border-gym-200">+10</button>
+                            <button type="button" onclick="adjustParticipants(1)" class="tap-card px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base border border-slate-200">+1</button>
+                            <button type="button" onclick="adjustParticipants(5)" class="tap-card px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200">+5</button>
+                            <button type="button" onclick="adjustParticipants(10)" class="tap-card px-3.5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200">+10</button>
                         </div>
                     </div>
 
@@ -579,7 +579,7 @@
                 </div>
 
                 <!-- ステップ 5: 設備利用・備考（任意） -->
-                <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/90">
+                <div class="bg-slate-50/80 rounded-2xl p-5 sm:p-7 shadow-2xs border border-dashed border-slate-300">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm font-bold">5</span>
@@ -1021,7 +1021,7 @@
             const catGrid = document.getElementById('category-grid');
             catGrid.innerHTML = CATEGORIES.map(cat => `
                 <button type="button" onclick="selectCategory('${cat.id}')" id="cat-btn-${cat.id}"
-                    class="tap-card p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-gym-400 text-left flex items-center gap-3 select-none">
+                    class="tap-card p-3.5 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 text-left flex items-center gap-3 select-none">
                     <div class="w-9 h-9 rounded-lg ${cat.badgeClass} flex items-center justify-center text-sm shrink-0">
                         <i class="fa-solid ${cat.icon}"></i>
                     </div>
@@ -1033,7 +1033,7 @@
             const purposeGrid = document.getElementById('purpose-chips');
             purposeGrid.innerHTML = PURPOSES.map(p => `
                 <button type="button" onclick="selectPurpose('${p.id}')" id="purpose-btn-${p.id}"
-                    class="tap-card p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-gym-400 flex items-center gap-2.5 text-left select-none">
+                    class="tap-card p-3 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center gap-2.5 text-left select-none">
                     <span class="text-lg">${p.emoji}</span>
                     <span class="font-bold text-slate-700 text-xs sm:text-sm truncate">${p.label}</span>
                 </button>
@@ -1260,10 +1260,10 @@
             CATEGORIES.forEach(c => {
                 const btn = document.getElementById(`cat-btn-${c.id}`);
                 if (c.id === catId) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.remove('border-amber-300/90', 'bg-amber-50/55', 'border-slate-200', 'bg-white');
                     btn.classList.add('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
                 } else {
-                    btn.classList.add('border-slate-200', 'bg-white');
+                    btn.classList.add('border-amber-300/90', 'bg-amber-50/55');
                     btn.classList.remove('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
                 }
             });
@@ -1276,10 +1276,10 @@
             PURPOSES.forEach(p => {
                 const btn = document.getElementById(`purpose-btn-${p.id}`);
                 if (p.id === purposeId) {
-                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.remove('border-amber-300/90', 'bg-amber-50/55', 'border-slate-200', 'bg-white');
                     btn.classList.add('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
                 } else {
-                    btn.classList.add('border-slate-200', 'bg-white');
+                    btn.classList.add('border-amber-300/90', 'bg-amber-50/55');
                     btn.classList.remove('border-gym-600', 'bg-gym-50/70', 'ring-2', 'ring-gym-500/20');
                 }
             });
@@ -1296,6 +1296,7 @@
             selectPurpose(preset.purpose);
             clearError('group');
             clearError('purpose');
+            updateRequiredInputStyles();
 
             showToast(`「${preset.name}」の情報を自動入力しました`, 'info');
         }
@@ -1324,6 +1325,18 @@
                 btn.classList.remove('border-gym-600', 'bg-gym-600', 'text-white');
                 icon.className = 'fa-regular fa-square text-slate-400';
             }
+        }
+
+        function updateRequiredInputStyles() {
+            document.querySelectorAll('.required-text-input').forEach(el => {
+                if (el.value.trim().length > 0) {
+                    el.classList.remove('bg-amber-50/90', 'border-amber-400');
+                    el.classList.add('bg-gym-50/80', 'border-gym-500');
+                } else {
+                    el.classList.add('bg-amber-50/90', 'border-amber-400');
+                    el.classList.remove('bg-gym-50/80', 'border-gym-500');
+                }
+            });
         }
 
         function clearError(section) {
@@ -1438,6 +1451,7 @@
             document.getElementById('entry-notes').value = '';
 
             renderFormUI();
+            updateRequiredInputStyles();
             ['time', 'category', 'group', 'purpose'].forEach(clearError);
 
             if (!silent) {

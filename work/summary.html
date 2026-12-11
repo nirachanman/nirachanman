@@ -228,6 +228,95 @@
         </div>
     </div>
 
+    <!-- 登録団体 編集・追加・削除モーダル -->
+    <div id="preset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 animate-pop my-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-users-gear text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">登録団体の管理（追加・編集・削除）</h3>
+                        <p class="text-xs text-slate-500">クイック入力チップに表示される団体を管理します（クラウド連携時はスプレッドシートにも自動保存）</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePresetModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 追加・編集フォーム -->
+            <form id="preset-edit-form" onsubmit="savePresetGroupItem(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span id="preset-form-title" class="text-xs font-bold text-gym-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-plus"></i> 新規団体を追加
+                    </span>
+                    <button type="button" id="preset-cancel-edit-btn" onclick="resetPresetEditForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 underline">
+                        編集をキャンセルして新規追加へ
+                    </button>
+                </div>
+                <input type="hidden" id="preset-edit-index" value="-1">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="preset-name-input" class="block text-[11px] font-bold text-slate-600 mb-1">団体名 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="preset-name-input" required placeholder="例：川口バレーボールクラブ"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                    </div>
+                    <div>
+                        <label for="preset-rep-input" class="block text-[11px] font-bold text-slate-600 mb-1">代表者氏名 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="preset-rep-input" required placeholder="例：山田 太郎"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="preset-category-select" class="block text-[11px] font-bold text-slate-600 mb-1">利用区分</label>
+                        <select id="preset-category-select"
+                            class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                        </select>
+                    </div>
+                    <div>
+                        <label for="preset-purpose-select" class="block text-[11px] font-bold text-slate-600 mb-1">使用目的（種目）</label>
+                        <select id="preset-purpose-select"
+                            class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                        </select>
+                    </div>
+                    <div>
+                        <label for="preset-participants-input" class="block text-[11px] font-bold text-slate-600 mb-1">既定人数（人）</label>
+                        <input type="number" id="preset-participants-input" min="1" max="999" value="10"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <button type="submit" id="preset-submit-btn"
+                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-gym-600 hover:bg-gym-700 shadow-xs transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-check"></i> <span id="preset-submit-label">リストに追加</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- 登録済み団体一覧 -->
+            <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100" id="preset-manage-list">
+                <!-- JSで動的描画 -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+                <button type="button" onclick="restoreDefaultPresets()"
+                    class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-left"></i> 初期リストに戻す
+                </button>
+                <button type="button" onclick="closePresetModal()"
+                    class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    完了・閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ========================================== -->
     <!-- メインコンテンツ                            -->
     <!-- ========================================== -->
@@ -374,9 +463,16 @@
 
                     <!-- よく利用する登録団体のクイック入力チップ -->
                     <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <div class="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bolt text-amber-500"></i>
-                            <span>登録団体クイック入力（タップで団体名・代表者・区分・種目を自動入力）</span>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt text-amber-500"></i>
+                                <span>登録団体クイック入力（タップで自動入力）</span>
+                            </div>
+                            <button type="button" onclick="openPresetModal()"
+                                class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-300 hover:border-amber-300 text-[11px] font-bold flex items-center gap-1 transition-colors shrink-0">
+                                <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                                <span>登録団体の編集</span>
+                            </button>
                         </div>
                         <div id="preset-groups-container" class="flex flex-wrap gap-2">
                             <!-- JSで動的描画 -->
@@ -752,8 +848,8 @@
             { id: 'other', label: 'その他', emoji: '📋' }
         ];
 
-        // よく利用する登録団体（ワンタップ自動補完用）
-        const PRESET_GROUPS = [
+        // よく利用する登録団体の初期値（ワンタップ自動補完用）
+        const DEFAULT_PRESET_GROUPS = [
             { name: '川口卓球教室 KTTS', rep: '佐藤 亘', category: 'youth', purpose: 'tabletennis', participants: 10 },
             { name: '羽根るかい？', rep: '岩崎 仁', category: 'general_in', purpose: 'badminton', participants: 10 },
             { name: '川口クラブ', rep: '越戸沢 友樹', category: 'general_in', purpose: 'tabletennis', participants: 5 },
@@ -764,6 +860,28 @@
             { name: 'グラウンドゴルフ愛好会', rep: '村木 栄', category: 'general_in', purpose: 'groundgolf', participants: 15 },
             { name: '第2川口学童', rep: '幅 由加利/澤屋敷 麻里子', category: 'youth', purpose: 'gakudo', participants: 30 }
         ];
+
+        function getPresetGroups() {
+            const raw = localStorage.getItem(PRESET_GROUPS_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                } catch (e) {}
+            }
+            return DEFAULT_PRESET_GROUPS.map(item => ({ ...item }));
+        }
+
+        function savePresetGroups(groups) {
+            localStorage.setItem(PRESET_GROUPS_KEY, JSON.stringify(groups));
+            if (getGasUrl()) {
+                postToCloud({ action: 'save_presets', presets: groups }).then(ok => {
+                    if (!ok) {
+                        showToast('端末に保存しましたが、登録団体のクラウド同期に失敗しました', 'error');
+                    }
+                });
+            }
+        }
 
         const FACILITIES = [
             { id: 'lighting', label: '夜間照明' },
@@ -776,6 +894,7 @@
         const STORAGE_KEY = 'gym_logbook_records_v1';
         const FACILITY_NAME_KEY = 'gym_facility_name_v1';
         const GAS_URL_KEY = 'gym_gas_webapp_url_v1';
+        const PRESET_GROUPS_KEY = 'gym_preset_groups_v1';
 
         // ------------------------------------------
         // 2. アプリケーション状態管理
@@ -891,8 +1010,9 @@
 
         function renderFormUI() {
             // 使用団体クイック入力チップ
+            const presetGroups = getPresetGroups();
             const presetContainer = document.getElementById('preset-groups-container');
-            presetContainer.innerHTML = PRESET_GROUPS.map((g, idx) => `
+            presetContainer.innerHTML = presetGroups.map((g, idx) => `
                 <button type="button" onclick="applyPresetGroup(${idx})"
                     class="tap-card px-3 py-1.5 rounded-lg bg-white hover:bg-gym-50 border border-slate-300 hover:border-gym-400 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs">
                     <i class="fa-solid fa-plus text-gym-600 text-[10px]"></i>
@@ -1030,6 +1150,13 @@
                     redirect: 'follow'
                 });
                 const json = await res.json();
+                if (json && Array.isArray(json.presets)) {
+                    localStorage.setItem(PRESET_GROUPS_KEY, JSON.stringify(json.presets));
+                    renderFormUI();
+                    if (!document.getElementById('preset-modal').classList.contains('hidden')) {
+                        renderPresetManageList();
+                    }
+                }
                 if (json && Array.isArray(json.records)) {
                     logRecords = json.records.map(r => ({
                         ...r,
@@ -1162,7 +1289,7 @@
         }
 
         function applyPresetGroup(index) {
-            const preset = PRESET_GROUPS[index];
+            const preset = getPresetGroups()[index];
             if (!preset) return;
 
             document.getElementById('entry-group-name').value = preset.name;
@@ -1740,6 +1867,150 @@
                 toast.style.transition = 'all 0.25s ease';
                 setTimeout(() => toast.remove(), 250);
             }, 3000);
+        }
+
+        // ------------------------------------------
+        // 10-b. 登録団体（追加・編集・削除）管理
+        // ------------------------------------------
+        function populatePresetSelectOptions() {
+            const catSel = document.getElementById('preset-category-select');
+            const purSel = document.getElementById('preset-purpose-select');
+            catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            purSel.innerHTML = PURPOSES.map(p => `<option value="${p.id}">${p.emoji} ${p.label}</option>`).join('');
+        }
+
+        function openPresetModal() {
+            populatePresetSelectOptions();
+            resetPresetEditForm();
+            renderPresetManageList();
+            document.getElementById('preset-modal').classList.remove('hidden');
+        }
+
+        function closePresetModal() {
+            document.getElementById('preset-modal').classList.add('hidden');
+        }
+
+        function resetPresetEditForm() {
+            document.getElementById('preset-edit-index').value = '-1';
+            document.getElementById('preset-name-input').value = '';
+            document.getElementById('preset-rep-input').value = '';
+            document.getElementById('preset-category-select').value = CATEGORIES[0].id;
+            document.getElementById('preset-purpose-select').value = PURPOSES[0].id;
+            document.getElementById('preset-participants-input').value = '10';
+
+            document.getElementById('preset-form-title').innerHTML = '<i class="fa-solid fa-circle-plus"></i> 新規団体を追加';
+            document.getElementById('preset-submit-label').textContent = 'リストに追加';
+            document.getElementById('preset-cancel-edit-btn').classList.add('hidden');
+        }
+
+        function startEditPresetGroup(idx) {
+            const groups = getPresetGroups();
+            const g = groups[idx];
+            if (!g) return;
+
+            document.getElementById('preset-edit-index').value = String(idx);
+            document.getElementById('preset-name-input').value = g.name || '';
+            document.getElementById('preset-rep-input').value = g.rep || '';
+            document.getElementById('preset-category-select').value = g.category || CATEGORIES[0].id;
+            document.getElementById('preset-purpose-select').value = g.purpose || PURPOSES[0].id;
+            document.getElementById('preset-participants-input').value = g.participants || 10;
+
+            document.getElementById('preset-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> 登録団体を編集中';
+            document.getElementById('preset-submit-label').textContent = '変更を保存';
+            document.getElementById('preset-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('preset-name-input').focus();
+        }
+
+        function savePresetGroupItem(e) {
+            e.preventDefault();
+            const name = document.getElementById('preset-name-input').value.trim();
+            const rep = document.getElementById('preset-rep-input').value.trim();
+            const category = document.getElementById('preset-category-select').value;
+            const purpose = document.getElementById('preset-purpose-select').value;
+            const participants = Math.max(1, parseInt(document.getElementById('preset-participants-input').value, 10) || 10);
+            const editIdx = parseInt(document.getElementById('preset-edit-index').value, 10);
+
+            if (!name || !rep) return;
+
+            const groups = getPresetGroups();
+            const item = { name, rep, category, purpose, participants };
+
+            if (editIdx >= 0 && editIdx < groups.length) {
+                groups[editIdx] = item;
+                showToast(`「${name}」を更新しました`, 'success');
+            } else {
+                groups.push(item);
+                showToast(`「${name}」を登録団体に追加しました`, 'success');
+            }
+
+            savePresetGroups(groups);
+            renderFormUI();
+            renderPresetManageList();
+            resetPresetEditForm();
+        }
+
+        function deletePresetGroupItem(idx) {
+            const groups = getPresetGroups();
+            const target = groups[idx];
+            if (!target) return;
+
+            groups.splice(idx, 1);
+            savePresetGroups(groups);
+            renderFormUI();
+            renderPresetManageList();
+            const currentEdit = parseInt(document.getElementById('preset-edit-index').value, 10);
+            if (currentEdit === idx) {
+                resetPresetEditForm();
+            }
+            showToast(`「${target.name}」を削除しました`, 'info');
+        }
+
+        function restoreDefaultPresets() {
+            const defaults = DEFAULT_PRESET_GROUPS.map(item => ({ ...item }));
+            savePresetGroups(defaults);
+            renderFormUI();
+            renderPresetManageList();
+            resetPresetEditForm();
+            showToast('登録団体を初期リストに戻しました', 'info');
+        }
+
+        function renderPresetManageList() {
+            const listEl = document.getElementById('preset-manage-list');
+            const groups = getPresetGroups();
+
+            if (groups.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">登録団体がありません。上のフォームから追加してください。</div>`;
+                return;
+            }
+
+            listEl.innerHTML = groups.map((g, idx) => {
+                const catLabel = CATEGORIES.find(c => c.id === g.category)?.label || '';
+                const purObj = PURPOSES.find(p => p.id === g.purpose);
+                const purLabel = purObj ? `${purObj.emoji} ${purObj.label}` : '';
+                return `
+                    <div class="p-3 bg-white hover:bg-slate-50 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(g.name)}</div>
+                            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5">
+                                <span>代表: ${escapeHTML(g.rep)}</span>
+                                <span>・${catLabel}</span>
+                                <span>・${purLabel}</span>
+                                <span>・${g.participants || 10}人</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="startEditPresetGroup(${idx})"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-gym-700 bg-gym-50 hover:bg-gym-100 border border-gym-200 transition-colors">
+                                編集
+                            </button>
+                            <button type="button" onclick="deletePresetGroupItem(${idx})"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors">
+                                削除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function escapeHTML(str) {

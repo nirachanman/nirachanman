@@ -685,10 +685,15 @@
                         <i class="fa-solid fa-rotate-left"></i> 入力をクリア
                     </button>
 
-                    <button type="submit" id="submit-btn" class="w-full sm:w-auto sm:min-w-[280px] px-8 py-4 bg-gradient-to-r from-gym-600 to-tealbrand-600 hover:from-gym-700 hover:to-tealbrand-700 text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg shadow-gym-600/25 hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2.5">
-                        <i class="fa-solid fa-check-circle"></i>
-                        <span>利用日誌に記録する</span>
-                    </button>
+                    <div class="w-full sm:w-auto flex flex-col sm:flex-row gap-2">
+                        <button type="button" id="cancel-edit-btn" onclick="cancelRecordEdit()" class="hidden w-full sm:w-auto px-5 py-3.5 rounded-xl text-sm font-bold text-slate-700 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition-colors">
+                            <i class="fa-solid fa-xmark mr-1"></i> 編集をキャンセル
+                        </button>
+                        <button type="submit" id="submit-btn" class="w-full sm:w-auto sm:min-w-[280px] px-8 py-4 bg-gradient-to-r from-gym-600 to-tealbrand-600 hover:from-gym-700 hover:to-tealbrand-700 text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg shadow-gym-600/25 hover:shadow-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>利用日誌に記録する</span>
+                        </button>
+                    </div>
                 </div>
 
             </form>
@@ -891,7 +896,7 @@
                                 <th class="py-3.5 px-4 text-right">人数</th>
                                 <th class="py-3.5 px-4">代表者</th>
                                 <th class="py-3.5 px-4">設備・備考</th>
-                                <th class="py-3.5 px-3 text-center">操作</th>
+                                <th class="py-3.5 px-3 text-center">編集／削除</th>
                             </tr>
                         </thead>
                         <tbody id="logbook-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -997,6 +1002,7 @@
         ];
 
         const STORAGE_KEY = 'gym_logbook_records_v1';
+        const PENDING_UPDATES_KEY = 'gym_logbook_pending_updates_v1';
         const FACILITY_NAME_KEY = 'gym_facility_name_v1';
         const GAS_URL_KEY = 'gym_gas_webapp_url_v1';
         const PRESET_GROUPS_KEY = 'gym_preset_groups_v1';
@@ -1009,6 +1015,7 @@
         let selectedFeeType = null;
         let selectedPurpose = null;
         let selectedFacilities = [];
+        let editingRecordId = null;
         let currentPeriodFilter = 'month';
         let isSyncing = false;
 
@@ -1162,6 +1169,22 @@
         // ------------------------------------------
         // 4. ローカル保存 ＆ クラウド同期 (GAS連携)
         // ------------------------------------------
+        function getPendingCloudUpdates() {
+            try { return JSON.parse(localStorage.getItem(PENDING_UPDATES_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function savePendingCloudUpdate(record) {
+            const pending = getPendingCloudUpdates().filter(r => String(r.id) !== String(record.id));
+            pending.push(record);
+            localStorage.setItem(PENDING_UPDATES_KEY, JSON.stringify(pending));
+        }
+
+        function removePendingCloudUpdate(id) {
+            const pending = getPendingCloudUpdates().filter(r => String(r.id) !== String(id));
+            localStorage.setItem(PENDING_UPDATES_KEY, JSON.stringify(pending));
+        }
+
         function loadLocalRecords() {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
@@ -1285,6 +1308,12 @@
                             participants: Number(r.participants) || 0,
                             facilities: Array.isArray(r.facilities) ? r.facilities : (typeof r.facilities === 'string' && r.facilities ? r.facilities.split(',') : [])
                         };
+                    });
+                    const pendingUpdates = getPendingCloudUpdates();
+                    pendingUpdates.forEach(localEdit => {
+                        const idx = logRecords.findIndex(r => String(r.id) === String(localEdit.id));
+                        if (idx >= 0) logRecords[idx] = { ...logRecords[idx], ...localEdit };
+                        else logRecords.push(localEdit);
                     });
                     saveLocalData();
                     initFilters();
@@ -1544,8 +1573,11 @@
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-70');
 
+            const isEditing = editingRecordId !== null;
+            const oldRecord = isEditing ? logRecords.find(r => String(r.id) === String(editingRecordId)) : null;
             const newRecord = {
-                id: Date.now(),
+                ...(oldRecord || {}),
+                id: isEditing ? editingRecordId : Date.now(),
                 date: dateVal,
                 start: startVal,
                 end: endVal,
@@ -1561,28 +1593,48 @@
                 notes: notes
             };
 
-            logRecords.unshift(newRecord);
+            if (isEditing) {
+                const index = logRecords.findIndex(r => String(r.id) === String(editingRecordId));
+                if (index >= 0) logRecords[index] = newRecord;
+            } else {
+                logRecords.unshift(newRecord);
+            }
             saveLocalData();
             initFilters();
 
             if (getGasUrl()) {
-                const ok = await postToCloud({ action: 'add', record: { ...newRecord, feeLabel: getFeeLabel(newRecord.feeType) } });
+                const payload = isEditing
+                    ? { action: 'update', id: newRecord.id, rowNumber: newRecord.rowNumber || null, record: { ...newRecord, feeLabel: getFeeLabel(newRecord.feeType) } }
+                    : { action: 'add', record: { ...newRecord, feeLabel: getFeeLabel(newRecord.feeType) } };
+                const ok = await postToCloud(payload);
                 if (ok) {
-                    showToast(`「${groupName}」の日誌をクラウドに記録しました！`, 'success');
+                    if (isEditing) removePendingCloudUpdate(newRecord.id);
+                    showToast(isEditing ? `「${groupName}」の変更をクラウドに保存しました` : `「${groupName}」の日誌をクラウドに記録しました！`, 'success');
                 } else {
-                    showToast(`端末に保存しましたが、クラウド送信に失敗しました`, 'error');
+                    if (isEditing) savePendingCloudUpdate(newRecord);
+                    showToast(isEditing ? '端末内の変更は保存しました。クラウド更新は未反映のため、GAS側の update 対応が必要です。' : '端末に保存しましたが、クラウド送信に失敗しました', 'error');
                 }
             } else {
-                showToast(`「${groupName}」の利用日誌を記録しました！`, 'success');
+                showToast(isEditing ? `「${groupName}」の利用記録を更新しました` : `「${groupName}」の利用日誌を記録しました！`, 'success');
             }
 
             submitBtn.disabled = false;
             submitBtn.classList.remove('opacity-70');
+            editingRecordId = null;
+            document.getElementById('submit-btn').querySelector('span').textContent = '利用日誌に記録する';
+            document.getElementById('submit-btn').querySelector('i').className = 'fa-solid fa-check-circle';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
             resetEntryForm(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
         function resetEntryForm(silent = false) {
+            if (!silent && editingRecordId !== null) {
+                editingRecordId = null;
+                document.getElementById('submit-btn').querySelector('span').textContent = '利用日誌に記録する';
+                document.getElementById('submit-btn').querySelector('i').className = 'fa-solid fa-check-circle';
+                document.getElementById('cancel-edit-btn').classList.add('hidden');
+            }
             document.getElementById('entry-date').value = getTodayStr(0);
             document.getElementById('entry-start').value = '09:00';
             document.getElementById('entry-end').value = '12:00';
@@ -1946,11 +1998,18 @@
                             ${r.notes ? `<div class="text-xs text-slate-500 truncate" title="${escapeHTML(r.notes)}">${escapeHTML(r.notes)}</div>` : '<span class="text-slate-300">-</span>'}
                         </td>
                         <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                            <button type="button" data-del-id="${encodeURIComponent(String(r.id))}" data-del-group="${encodeURIComponent(String(r.groupName || ''))}"
-                                onclick="handleDeleteClick(this)"
-                                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="この記録を削除">
-                                <i class="fa-regular fa-trash-can"></i>
-                            </button>
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" data-edit-id="${encodeURIComponent(String(r.id))}"
+                                    onclick="handleEditClick(this)"
+                                    class="p-2 text-gym-700 hover:text-gym-900 hover:bg-gym-50 rounded-lg transition-colors" title="この記録を編集">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" data-del-id="${encodeURIComponent(String(r.id))}" data-del-group="${encodeURIComponent(String(r.groupName || ''))}"
+                                    onclick="handleDeleteClick(this)"
+                                    class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="この記録を削除">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -2111,6 +2170,70 @@
             }
             closeModal();
         });
+
+        function handleEditClick(btnEl) {
+            const rawId = decodeURIComponent(btnEl.getAttribute('data-edit-id') || '');
+            const id = /^\d+$/.test(rawId) ? Number(rawId) : rawId;
+            beginRecordEdit(id);
+        }
+
+        function beginRecordEdit(id) {
+            const record = logRecords.find(r => String(r.id) === String(id));
+            if (!record) {
+                showToast('編集する記録が見つかりません', 'error');
+                return;
+            }
+
+            editingRecordId = record.id;
+            document.getElementById('entry-date').value = record.date || getTodayStr();
+            document.getElementById('entry-start').value = record.start || '09:00';
+            document.getElementById('entry-end').value = record.end || '12:00';
+            document.getElementById('entry-group-name').value = record.groupName || '';
+            document.getElementById('entry-rep-name').value = record.repName || '';
+            document.getElementById('entry-purpose-detail').value = record.purposeDetail || '';
+            document.getElementById('entry-participants').value = Number(record.participants) || 1;
+            document.getElementById('entry-notes').value = record.notes || '';
+
+            selectedCategory = record.category || null;
+            selectedFeeType = record.feeType || 'paid';
+            selectedPurpose = record.purpose || null;
+            selectedFacilities = Array.isArray(record.facilities) ? [...record.facilities] : [];
+
+            calculateDuration();
+            clearTimeSlotHighlight();
+            renderFormUI();
+            if (selectedCategory) selectCategory(selectedCategory);
+            if (selectedFeeType) selectFeeType(selectedFeeType);
+            if (selectedPurpose) selectPurpose(selectedPurpose);
+            selectedFacilities.forEach(fid => {
+                const btn = document.getElementById(`fac-btn-${fid}`);
+                const icon = document.getElementById(`fac-icon-${fid}`);
+                if (btn && icon) {
+                    btn.classList.remove('border-slate-300', 'bg-slate-50', 'text-slate-600');
+                    btn.classList.add('border-gym-600', 'bg-gym-600', 'text-white');
+                    icon.className = 'fa-solid fa-square-check text-white';
+                }
+            });
+
+            document.getElementById('submit-btn').querySelector('span').textContent = '変更内容を保存する';
+            document.getElementById('submit-btn').querySelector('i').className = 'fa-solid fa-floppy-disk';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            updateRequiredInputStyles();
+            ['time', 'category', 'feetype', 'group', 'purpose'].forEach(clearError);
+            switchView('entry');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`「${record.groupName || '利用記録'}」を編集モードで開きました`, 'info');
+        }
+
+        function cancelRecordEdit() {
+            if (editingRecordId === null) return;
+            editingRecordId = null;
+            resetEntryForm(true);
+            document.getElementById('submit-btn').querySelector('span').textContent = '利用日誌に記録する';
+            document.getElementById('submit-btn').querySelector('i').className = 'fa-solid fa-check-circle';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            showToast('編集をキャンセルしました', 'info');
+        }
 
         function handleDeleteClick(btnEl) {
             const rawId = decodeURIComponent(btnEl.getAttribute('data-del-id') || '');

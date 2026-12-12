@@ -873,16 +873,30 @@
                         <p class="text-xs text-slate-500 mt-0.5">絞り込み条件に一致した記録を新しい順に表示しています。</p>
                     </div>
 
-                    <!-- キーワード検索 -->
-                    <div class="relative w-full sm:w-64">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
-                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                        </span>
-                        <input type="text" id="table-search-input" oninput="renderDashboard()" placeholder="団体名・代表者・備考で検索..."
-                            class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-gym-500">
+                    <!-- 台帳の年月選択・キーワード検索 -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                        <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-600 whitespace-nowrap">
+                            <i class="fa-solid fa-calendar-days text-gym-600"></i>
+                            <span class="font-semibold">表示年月</span>
+                            <select id="ledger-month-select" onchange="onLedgerMonthChange()"
+                                class="min-w-[145px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-gym-500">
+                                <option value="all">すべての年月</option>
+                            </select>
+                        </label>
+                        <div class="relative w-full sm:w-64">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="table-search-input" oninput="renderDashboard()" placeholder="団体名・代表者・備考で検索..."
+                                class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-gym-500">
+                        </div>
                     </div>
                 </div>
 
+                <div class="px-5 py-2.5 bg-white border-b border-slate-100 flex items-center justify-between gap-3 text-xs text-slate-500">
+                    <span id="ledger-result-label">表示件数を読み込み中...</span>
+                    <span class="hidden sm:inline">年月を切り替えると、その月の記録だけを表示します。</span>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -1737,6 +1751,53 @@
             renderDashboard();
         }
 
+        // 台帳専用：保存済み記録から年月候補を作成し、選択状態を維持する
+        function updateLedgerMonthOptions() {
+            const select = document.getElementById('ledger-month-select');
+            if (!select) return;
+            const previous = select.value;
+            const initialized = select.dataset.initialized === '1';
+            const months = [...new Set(logRecords
+                .map(r => String(r.date || '').slice(0, 7))
+                .filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+            select.innerHTML = '<option value="all">すべての年月</option>' + months.map(m => {
+                const [year, month] = m.split('-');
+                const count = logRecords.filter(r => String(r.date || '').startsWith(m)).length;
+                return `<option value="${m}">${year}年${Number(month)}月（${count}件）</option>`;
+            }).join('');
+            if (initialized && (previous === 'all' || months.includes(previous))) {
+                select.value = previous;
+            } else {
+                // 初回表示・選択月の記録がなくなった場合は最新の年月を表示
+                select.value = months[0] || 'all';
+            }
+            select.dataset.initialized = '1';
+        }
+
+        function onLedgerMonthChange() {
+            renderDashboard();
+        }
+
+        function getLedgerFilteredRecords() {
+            const month = document.getElementById('ledger-month-select')?.value || 'all';
+            const selectedCat = document.getElementById('filter-category-select')?.value || 'all';
+            const selectedFee = document.getElementById('filter-feetype-select')?.value || 'all';
+            const keyword = document.getElementById('table-search-input')?.value.trim().toLowerCase() || '';
+            return logRecords.filter(r => {
+                if (month !== 'all' && !String(r.date || '').startsWith(month)) return false;
+                if (selectedCat !== 'all' && r.category !== selectedCat) return false;
+                if (selectedFee !== 'all' && (r.feeType || 'paid') !== selectedFee) return false;
+                if (keyword) {
+                    const targetText = `${r.groupName || ''} ${r.repName || ''} ${r.purposeDetail || ''} ${r.notes || ''}`.toLowerCase();
+                    if (!targetText.includes(keyword)) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                if (a.date !== b.date) return String(b.date).localeCompare(String(a.date));
+                return String(b.start || '').localeCompare(String(a.start || ''));
+            });
+        }
+
         function getFilteredRecords() {
             const todayStr = getTodayStr(0);
             const currentMonthStr = todayStr.slice(0, 7);
@@ -1766,6 +1827,7 @@
         }
 
         function renderDashboard() {
+            updateLedgerMonthOptions();
             const filtered = getFilteredRecords();
 
             const totalCount = filtered.length;
@@ -1950,9 +2012,18 @@
                 }).join('');
             }
 
+            // 台帳一覧は集計期間とは独立して年月を選択表示する
+            const ledgerFiltered = getLedgerFilteredRecords();
+            const ledgerMonth = document.getElementById('ledger-month-select')?.value || 'all';
+            const ledgerLabel = document.getElementById('ledger-result-label');
+            if (ledgerLabel) {
+                const monthText = ledgerMonth === 'all' ? '全期間' : `${ledgerMonth.slice(0, 4)}年${Number(ledgerMonth.slice(5, 7))}月`;
+                ledgerLabel.textContent = `${monthText}：${ledgerFiltered.length.toLocaleString()}件を表示`;
+            }
+
             // テーブル描画（使用団体名と区分の表示順も入力フォームに合わせて統一）
             const tbody = document.getElementById('logbook-tbody');
-            if (filtered.length === 0) {
+            if (ledgerFiltered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="10" class="py-12 text-center text-slate-400">
@@ -1964,7 +2035,7 @@
                 return;
             }
 
-            tbody.innerHTML = filtered.map(r => {
+            tbody.innerHTML = ledgerFiltered.map(r => {
                 const catObj = CATEGORIES.find(c => c.id === r.category) || CATEGORIES[5];
                 const purObj = PURPOSES.find(p => p.id === r.purpose) || PURPOSES[PURPOSES.length - 1];
                 const facLabels = (r.facilities || []).map(fid => FACILITIES.find(f => f.id === fid)?.label).filter(Boolean);

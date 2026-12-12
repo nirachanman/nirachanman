@@ -90,6 +90,38 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        #print-report-root { display:none; }
+        @media print {
+            @page { size:A4 portrait; margin:12mm; }
+            body { background:#fff !important; }
+            body > * { display:none !important; }
+            #print-report-root { display:block !important; }
+            .print-report { font-family:"Noto Sans JP",sans-serif; color:#111; font-size:9pt; }
+            .print-report h1 { font-size:17pt; text-align:center; margin:0 0 3mm; }
+            .print-report .print-meta { display:flex; justify-content:space-between; border-bottom:1.5px solid #222; padding-bottom:2mm; margin-bottom:4mm; }
+            .print-report .print-summary { display:flex; gap:8mm; margin-bottom:4mm; font-weight:700; }
+            .print-report .category-block { break-inside:avoid; margin-bottom:5mm; }
+            .print-report h2 { font-size:11pt; background:#e9eef2 !important; print-color-adjust:exact; padding:2mm 3mm; margin:0; border:1px solid #555; }
+            .print-report table { width:100%; border-collapse:collapse; table-layout:fixed; }
+            .print-report th,.print-report td { border:1px solid #777; padding:1.5mm; overflow-wrap:anywhere; }
+            .print-report th { background:#f1f3f5 !important; print-color-adjust:exact; text-align:center; }
+            .print-report td.center { text-align:center; }
+            .print-report .category-total { text-align:right; font-weight:700; padding:1.5mm; }
+            .print-report tr { break-inside:avoid; }
+            .print-report .print-footer { margin-top:3mm; text-align:right; font-size:8pt; }
+            .print-report .annual-cover { min-height:255mm; break-after:page; page-break-after:always; }
+            .print-report .annual-cover h1 { margin:12mm 0 8mm; font-size:21pt; letter-spacing:.12em; }
+            .print-report .annual-cover .print-meta { margin-bottom:9mm; }
+            .print-report .annual-lead { text-align:center; font-size:11pt; margin:0 0 8mm; }
+            .print-report .annual-summary-title { font-size:12pt; margin:0 0 3mm; border-left:4px solid #333; padding-left:3mm; }
+            .print-report .annual-summary-table th,.print-report .annual-summary-table td { padding:3mm 2mm; }
+            .print-report .annual-summary-table td { text-align:center; }
+            .print-report .annual-summary-table td:first-child { text-align:left; }
+            .print-report .annual-summary-table tfoot { font-weight:700; background:#edf0f2 !important; print-color-adjust:exact; }
+            .print-report .annual-notes { margin-top:12mm; display:flex; justify-content:flex-end; gap:18mm; }
+            .print-report .annual-notes span { display:inline-block; min-width:35mm; border-bottom:1px solid #333; padding-bottom:2mm; }
+            .print-report .detail-start { break-before:page; page-break-before:always; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-gym-100 selection:text-gym-800">
@@ -152,6 +184,25 @@
             </div>
         </div>
     </header>
+
+    <!-- 印刷設定モーダル -->
+    <div id="print-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <h3 class="text-lg font-bold mb-4">集計印刷設定</h3>
+            <label class="block text-xs font-bold mb-1" for="print-period-type">集計単位</label>
+            <select id="print-period-type" onchange="updatePrintPeriodOptions()" class="w-full p-2.5 border rounded-xl mb-3">
+                <option value="month">月別</option>
+                <option value="year">年度別（4月〜翌3月）</option>
+            </select>
+            <label class="block text-xs font-bold mb-1" for="print-period-value">対象期間</label>
+            <select id="print-period-value" class="w-full p-2.5 border rounded-xl"></select>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closePrintSettings()" class="px-4 py-2 rounded-lg bg-slate-100">キャンセル</button>
+                <button type="button" onclick="printUsageReport()" class="px-4 py-2 rounded-lg bg-gym-700 text-white font-bold">印刷プレビュー</button>
+            </div>
+        </div>
+    </div>
+    <div id="print-report-root"></div>
 
     <!-- トースト通知コンテナ -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -332,18 +383,15 @@
         <!-- ======================================================== -->
         <div id="view-entry" class="max-w-4xl mx-auto animate-fade-in">
             
-            <!-- 案内バナー -->
-            <div class="bg-gradient-to-r from-gym-700 via-gym-600 to-tealbrand-600 rounded-2xl p-5 sm:p-6 text-white shadow-md mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold mb-2">
-                        <i class="fa-solid fa-leaf"></i> ペーパーレス利用日誌
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">体育館 利用記録の入力</h1>
-                    <p class="text-gym-50 text-xs sm:text-sm mt-1">利用開始前または終了後に、該当項目をタップして記録してください。</p>
-                </div>
-                <div class="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-3 border border-white/20 shrink-0 text-right">
-                    <div class="text-[11px] text-gym-100 font-medium">本日の記録件数</div>
-                    <div class="text-2xl font-bold leading-tight"><span id="banner-today-count">0</span> <span class="text-sm font-normal">組</span></div>
+            <!-- シンプルなタイトルヘッダー -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl px-5 py-4 sm:px-6 sm:py-5 shadow-2xs mb-6 flex items-center justify-between gap-4">
+                <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2.5">
+                    <span class="w-2 h-6 rounded-full bg-gym-600 inline-block"></span>
+                    <span>体育館 利用記録の入力</span>
+                </h1>
+                <div class="bg-gym-50 border border-gym-200/80 rounded-xl px-4 py-2 shrink-0 text-right">
+                    <div class="text-[11px] text-gym-700 font-semibold">本日の記録件数</div>
+                    <div class="text-xl sm:text-2xl font-bold text-gym-900 leading-tight"><span id="banner-today-count">0</span> <span class="text-xs sm:text-sm font-medium text-gym-700">組</span></div>
                 </div>
             </div>
 
@@ -456,7 +504,7 @@
                     </p>
                 </div>
 
-                <!-- ステップ 2: 使用団体名 ＆ 代表者氏名（旧ステップ3と入れ替え） -->
+                <!-- ステップ 2: 使用団体名 ＆ 代表者氏名 -->
                 <div id="card-group" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -518,7 +566,7 @@
                     </p>
                 </div>
 
-                <!-- ステップ 3: 利用区分（旧ステップ2と入れ替え） -->
+                <!-- ステップ 3: 利用区分 -->
                 <div id="card-category" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -683,7 +731,7 @@
                     </select>
                 </div>
 
-                <!-- 同期＆CSV出力ボタン -->
+                <!-- 同期＆CSV出力＆印刷ボタン -->
                 <div class="flex flex-wrap items-center gap-2 self-end lg:self-auto">
                     <button type="button" onclick="syncFromCloud(true)" id="dash-sync-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-gym-50 hover:bg-gym-100 text-gym-800 border border-gym-200 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-95">
                         <i class="fa-solid fa-arrows-rotate text-gym-600"></i>
@@ -692,6 +740,9 @@
                     <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all active:scale-95">
                         <i class="fa-solid fa-file-csv text-emerald-400 text-base"></i>
                         <span>CSV出力</span>
+                    </button>
+                    <button type="button" onclick="openPrintSettings()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gym-700 hover:bg-gym-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all active:scale-95">
+                        <i class="fa-solid fa-print"></i><span>印刷</span>
                     </button>
                 </div>
             </div>
@@ -1907,8 +1958,81 @@
         }
 
         // ------------------------------------------
-        // 9. CSVエクスポート機能
+        // 9. 印刷 ＆ CSVエクスポート機能
         // ------------------------------------------
+
+        // A4月別・年度別印刷
+        function openPrintSettings() {
+            updatePrintPeriodOptions();
+            document.getElementById('print-settings-modal').classList.remove('hidden');
+        }
+        function closePrintSettings() {
+            document.getElementById('print-settings-modal').classList.add('hidden');
+        }
+        function updatePrintPeriodOptions() {
+            const type = document.getElementById('print-period-type').value;
+            const sel = document.getElementById('print-period-value');
+            const dates = logRecords.map(r => r.date).filter(Boolean);
+            const now = new Date(), thisMonth = getTodayStr().slice(0,7);
+            if (type === 'month') {
+                const months = [...new Set([...dates.map(d=>d.slice(0,7)),thisMonth])].sort().reverse();
+                sel.innerHTML = months.map(m=>{const [y,mo]=m.split('-');return `<option value="${m}">${y}年${Number(mo)}月</option>`}).join('');
+                sel.value = thisMonth;
+            } else {
+                const fy = y => y - (now.getMonth()<3 ? 1 : 0);
+                const years = [...new Set([...dates.map(d=>fy(Number(d.slice(0,4)))),fy(now.getFullYear())])].sort((a,b)=>b-a);
+                sel.innerHTML = years.map(y=>`<option value="${y}">${y}年度（${y}年4月〜${y+1}年3月）</option>`).join('');
+                sel.value = String(fy(now.getFullYear()));
+            }
+        }
+        function printUsageReport() {
+            const type=document.getElementById('print-period-type').value;
+            const value=document.getElementById('print-period-value').value;
+            let from,to,label;
+            if(type==='month'){
+                if(!value)return showToast('対象月を選択してください','error');
+                const [y,m]=value.split('-').map(Number);
+                from=`${value}-01`; to=`${y}-${String(m).padStart(2,'0')}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
+                label=`${y}年${m}月`;
+            }else{
+                const y=Number(value); from=`${y}-04-01`; to=`${y+1}-03-31`; label=`${y}年度（${y}年4月〜${y+1}年3月）`;
+            }
+            const records=logRecords.filter(r=>r.date>=from&&r.date<=to).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+            if(!records.length)return showToast(`${label}の印刷対象データがありません`,'error');
+            const facility=escapeHTML(document.getElementById('facility-name-input').value||'社会体育館');
+            const people=records.reduce((n,r)=>n+(Number(r.participants)||0),0);
+            const annualSummary = type === 'year' ? (() => {
+                const categories = CATEGORIES.filter(c => records.some(r => r.category === c.id));
+                const stats = categories.map(cat => {
+                    const items = records.filter(r => r.category === cat.id);
+                    const paid = items.filter(r => r.feeType === 'paid');
+                    const exempt = items.filter(r => r.feeType === 'exempt');
+                    const countPeople = list => list.reduce((n, r) => n + (Number(r.participants) || 0), 0);
+                    return { label: cat.label, paidCount: paid.length, paidPeople: countPeople(paid), exemptCount: exempt.length, exemptPeople: countPeople(exempt), totalCount: items.length, totalPeople: countPeople(items) };
+                });
+                const totals = stats.reduce((a, x) => ({ paidCount:a.paidCount+x.paidCount, paidPeople:a.paidPeople+x.paidPeople, exemptCount:a.exemptCount+x.exemptCount, exemptPeople:a.exemptPeople+x.exemptPeople, totalCount:a.totalCount+x.totalCount, totalPeople:a.totalPeople+x.totalPeople }), {paidCount:0,paidPeople:0,exemptCount:0,exemptPeople:0,totalCount:0,totalPeople:0});
+                const body = stats.map(x => `<tr><td>${escapeHTML(x.label)}</td><td>${x.paidCount}件</td><td>${x.paidPeople}人</td><td>${x.exemptCount}件</td><td>${x.exemptPeople}人</td><td>${x.totalCount}件</td><td>${x.totalPeople}人</td></tr>`).join('');
+                return `<section class="annual-cover"><h1>${facility} 年間利用実績報告書</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：${getTodayStr().replace(/-/g,'/')}</span></div><p class="annual-lead">施設利用実績 総括表</p><div class="print-summary"><span>総利用件数：${records.length}件</span><span>延べ利用人数：${people}人</span></div><h2 class="annual-summary-title">区分別・有料／免除別 年間利用実績</h2><table class="annual-summary-table"><colgroup><col style="width:19%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"></colgroup><thead><tr><th rowspan="2">利用区分</th><th colspan="2">有料</th><th colspan="2">免除</th><th colspan="2">合計</th></tr><tr><th>件数</th><th>延べ人数</th><th>件数</th><th>延べ人数</th><th>件数</th><th>延べ人数</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>総合計</td><td>${totals.paidCount}件</td><td>${totals.paidPeople}人</td><td>${totals.exemptCount}件</td><td>${totals.exemptPeople}人</td><td>${totals.totalCount}件</td><td>${totals.totalPeople}人</td></tr></tfoot></table><div class="annual-notes"><span>作成者：</span><span>確認者：</span></div><div class="print-footer">施設名：${facility}</div></section>`;
+            })() : '';
+            const sections=CATEGORIES.filter(c=>records.some(r=>r.category===c.id)).map(cat=>{
+                const items=records.filter(r=>r.category===cat.id);
+                const subtotal=items.reduce((n,r)=>n+(Number(r.participants)||0),0);
+                const rows=items.map(r=>{
+                    const pur=PURPOSES.find(p=>p.id===r.purpose)?.label||'';
+                    const purpose=[pur,r.purposeDetail].filter((v,i,a)=>v&&a.indexOf(v)===i).join('：');
+                    return `<tr><td class="center">${escapeHTML(r.date||'')}</td><td class="center">${escapeHTML(r.start||'')}〜${escapeHTML(r.end||'')}</td><td>${escapeHTML(r.groupName||'')}</td><td class="center">${escapeHTML(cat.label)}</td><td class="center">${escapeHTML(getFeeLabel(r.feeType||'paid'))}</td><td>${escapeHTML(purpose)}</td><td class="center">${Number(r.participants)||0}人</td></tr>`;
+                }).join('');
+                return `<section class="category-block"><h2>${escapeHTML(cat.label)}（${items.length}件・${subtotal}人）</h2>
+                <table><colgroup><col style="width:12%"><col style="width:13%"><col style="width:21%"><col style="width:12%"><col style="width:10%"><col style="width:22%"><col style="width:10%"></colgroup>
+                <thead><tr><th>使用日</th><th>時間帯</th><th>使用団体名</th><th>区分</th><th>有料／免除</th><th>使用目的</th><th>人数</th></tr></thead><tbody>${rows}</tbody></table><div class="category-total">区分小計：${items.length}件 ／ ${subtotal}人</div></section>`;
+            }).join('');
+            document.getElementById('print-report-root').innerHTML=`<article class="print-report">
+            ${annualSummary}<section class="${type === 'year' ? 'detail-start' : ''}"><h1>${facility} 利用実績明細表</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：${getTodayStr().replace(/-/g,'/')}</span></div>
+            <div class="print-summary"><span>総利用件数：${records.length}件</span><span>延べ利用人数：${people}人</span></div>${sections}
+            <div class="print-footer">施設名：${facility}</div></section></article>`;
+            closePrintSettings(); window.print();
+        }
+
         function exportToCSV() {
             const filtered = getFilteredRecords();
             if (filtered.length === 0) {

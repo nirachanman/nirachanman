@@ -350,6 +350,13 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">使用部屋・場所（複数選択可）</label>
+                    <div id="preset-room-options" class="flex flex-wrap gap-1.5">
+                        <!-- JSで動的描画 -->
+                    </div>
+                </div>
+
                 <div class="flex justify-end pt-1">
                     <button type="submit" id="preset-submit-btn"
                         class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-gym-600 hover:bg-gym-700 shadow-xs transition-colors flex items-center gap-1.5">
@@ -566,6 +573,20 @@
                     <p id="error-group" class="hidden mt-2.5 text-xs font-bold text-rose-600 flex items-center gap-1">
                         <i class="fa-solid fa-circle-exclamation"></i> 使用団体名と代表者氏名の両方を入力してください。
                     </p>
+
+                    <!-- 使用部屋・場所（複数選択可） -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-door-open text-gym-600"></i>
+                                <span>使用部屋・場所（複数選択可）</span>
+                            </label>
+                            <span class="text-[11px] text-slate-500">※ 該当する部屋をすべてタップしてください</span>
+                        </div>
+                        <div id="room-options" class="flex flex-wrap gap-2">
+                            <!-- JSで動的描画 -->
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ステップ 3: 利用区分 -->
@@ -905,7 +926,7 @@
                             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 whitespace-nowrap">
                                 <th class="py-3.5 px-4">使用日</th>
                                 <th class="py-3.5 px-4">時間帯 (時間)</th>
-                                <th class="py-3.5 px-4">使用団体名</th>
+                                <th class="py-3.5 px-4">使用団体名・使用部屋</th>
                                 <th class="py-3.5 px-4">区分</th>
                                 <th class="py-3.5 px-4">有料／免除</th>
                                 <th class="py-3.5 px-4">使用目的</th>
@@ -950,6 +971,14 @@
         // ------------------------------------------
         // ★新しい公民館用GASのウェブアプリURLをここに設定するか、画面上部の歯車から入力してください
         const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbysIHNFgOUqMiMsKL02keYkOzmKf5faSlz2vWtveFyefi09f7rTfyO08WuO9UZrBX44/exec';
+
+        const ROOMS = [
+            { id: 'cooking_room', label: '1階 調理室' },
+            { id: 'japanese_room', label: '2階 和室' },
+            { id: 'small_meeting', label: '2階 小会議室' },
+            { id: 'whole_building', label: '全館' },
+            { id: 'lobby', label: 'ロビー' }
+        ];
 
         const CATEGORIES = [
             { id: 'general_in', label: '一般・成年（町内）', icon: 'fa-user-group', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200', barColor: 'bg-blue-500' },
@@ -1016,6 +1045,7 @@
         let selectedCategory = null;
         let selectedFeeType = null;
         let selectedPurpose = null;
+        let selectedRooms = [];
         let selectedFacilities = [];
         let editingRecordId = null;
         let currentPeriodFilter = 'month';
@@ -1161,6 +1191,18 @@
                 </button>
             `).join('');
 
+            // 使用部屋チェックチップ（ステップ2内）
+            const roomContainer = document.getElementById('room-options');
+            if (roomContainer) {
+                roomContainer.innerHTML = ROOMS.map(r => `
+                    <button type="button" onclick="toggleRoom('${r.id}')" id="room-btn-${r.id}"
+                        class="tap-card px-3.5 py-2.5 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 select-none">
+                        <i id="room-icon-${r.id}" class="fa-regular fa-square text-amber-600"></i>
+                        <span>${r.label}</span>
+                    </button>
+                `).join('');
+            }
+
             // 設備利用チェックチップ
             const facContainer = document.getElementById('facility-options');
             facContainer.innerHTML = FACILITIES.map(f => `
@@ -1291,9 +1333,11 @@
                 if (json && Array.isArray(json.presets)) {
                     const normPresets = json.presets.map(p => {
                         const rf = String(p.feeType || '').trim();
+                        const rawRooms = Array.isArray(p.rooms) ? p.rooms : (typeof p.rooms === 'string' && p.rooms ? p.rooms.split(',').map(s => s.trim()).filter(Boolean) : []);
                         return {
                             ...p,
-                            feeType: (rf === 'exempt' || rf === '免除') ? 'exempt' : 'paid'
+                            feeType: (rf === 'exempt' || rf === '免除') ? 'exempt' : 'paid',
+                            rooms: rawRooms
                         };
                     });
                     localStorage.setItem(PRESET_GROUPS_KEY, JSON.stringify(normPresets));
@@ -1312,6 +1356,7 @@
                             feeType: normFee,
                             duration: Number(r.duration) || 0,
                             participants: Number(r.participants) || 0,
+                            rooms: Array.isArray(r.rooms) ? r.rooms : (typeof r.rooms === 'string' && r.rooms ? r.rooms.split(',').map(s => s.trim()).filter(Boolean) : []),
                             facilities: Array.isArray(r.facilities) ? r.facilities : (typeof r.facilities === 'string' && r.facilities ? r.facilities.split(',') : [])
                         };
                     });
@@ -1467,6 +1512,33 @@
             });
         }
 
+        function syncRoomButtonsUI() {
+            ROOMS.forEach(r => {
+                const btn = document.getElementById(`room-btn-${r.id}`);
+                const icon = document.getElementById(`room-icon-${r.id}`);
+                if (!btn || !icon) return;
+                if (selectedRooms.includes(r.id)) {
+                    btn.classList.remove('border-amber-300/90', 'bg-amber-50/55', 'text-slate-700');
+                    btn.classList.add('border-gym-600', 'bg-gym-600', 'text-white', 'ring-2', 'ring-gym-500/20');
+                    icon.className = 'fa-solid fa-square-check text-white';
+                } else {
+                    btn.classList.add('border-amber-300/90', 'bg-amber-50/55', 'text-slate-700');
+                    btn.classList.remove('border-gym-600', 'bg-gym-600', 'text-white', 'ring-2', 'ring-gym-500/20');
+                    icon.className = 'fa-regular fa-square text-amber-600';
+                }
+            });
+        }
+
+        function toggleRoom(roomId) {
+            const idx = selectedRooms.indexOf(roomId);
+            if (idx === -1) {
+                selectedRooms.push(roomId);
+            } else {
+                selectedRooms.splice(idx, 1);
+            }
+            syncRoomButtonsUI();
+        }
+
         function applyPresetGroup(index) {
             const preset = getPresetGroups()[index];
             if (!preset) return;
@@ -1474,6 +1546,8 @@
             document.getElementById('entry-group-name').value = preset.name;
             document.getElementById('entry-rep-name').value = preset.rep;
             document.getElementById('entry-participants').value = preset.participants;
+            selectedRooms = Array.isArray(preset.rooms) ? [...preset.rooms] : [];
+            syncRoomButtonsUI();
             selectCategory(preset.category);
             selectFeeType(preset.feeType || 'paid');
             selectPurpose(preset.purpose);
@@ -1595,6 +1669,7 @@
                 purposeDetail: purposeDetail,
                 participants: participants,
                 repName: repName,
+                rooms: [...selectedRooms],
                 facilities: [...selectedFacilities],
                 notes: notes
             };
@@ -1654,6 +1729,7 @@
             selectedCategory = null;
             selectedFeeType = null;
             selectedPurpose = null;
+            selectedRooms = [];
             selectedFacilities = [];
 
             document.getElementById('entry-group-name').value = '';
@@ -2029,6 +2105,7 @@
             tbody.innerHTML = ledgerFiltered.map(r => {
                 const catObj = CATEGORIES.find(c => c.id === r.category) || CATEGORIES[CATEGORIES.length - 1];
                 const purObj = PURPOSES.find(p => p.id === r.purpose) || PURPOSES[PURPOSES.length - 1];
+                const roomLabels = (r.rooms || []).map(rid => ROOMS.find(rm => rm.id === rid)?.label).filter(Boolean);
                 const facLabels = (r.facilities || []).map(fid => FACILITIES.find(f => f.id === fid)?.label).filter(Boolean);
 
                 return `
@@ -2038,7 +2115,10 @@
                             <div class="font-bold text-slate-800">${escapeHTML(r.start)}〜${escapeHTML(r.end)}</div>
                             <div class="text-[11px] text-slate-400">${Number(r.duration).toFixed(1)}時間</div>
                         </td>
-                        <td class="py-3.5 px-4 font-bold text-slate-900 min-w-[140px]">${escapeHTML(r.groupName)}</td>
+                        <td class="py-3.5 px-4 min-w-[160px]">
+                            <div class="font-bold text-slate-900">${escapeHTML(r.groupName)}</div>
+                            ${roomLabels.length > 0 ? `<div class="flex flex-wrap gap-1 mt-1">${roomLabels.map(l => `<span class="px-1.5 py-0.5 text-[10px] bg-gym-50 text-gym-800 border border-gym-200 rounded font-semibold">${escapeHTML(l)}</span>`).join('')}</div>` : ''}
+                        </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${catObj.badgeClass}">
                                 ${catObj.label}
@@ -2160,9 +2240,10 @@
             }
 
             const facilityName = document.getElementById('facility-name-input').value || '川口公民館';
-            const headers = ['使用日', '開始時刻', '終了時刻', '利用時間(h)', '使用団体名', '利用区分', '有料／免除', '使用目的', '活動内容', '参加者人数(人)', '代表者氏名', '設備利用', '備考'];
+            const headers = ['使用日', '開始時刻', '終了時刻', '利用時間(h)', '使用団体名', '使用部屋', '利用区分', '有料／免除', '使用目的', '活動内容', '参加者人数(人)', '代表者氏名', '設備利用', '備考'];
 
             const rows = filtered.map(r => {
+                const roomStr = (r.rooms || []).map(rid => ROOMS.find(rm => rm.id === rid)?.label || '').filter(Boolean).join('・');
                 const catLabel = CATEGORIES.find(c => c.id === r.category)?.label || '';
                 const purLabel = PURPOSES.find(p => p.id === r.purpose)?.label || '';
                 const facStr = (r.facilities || []).map(fid => FACILITIES.find(f => f.id === fid)?.label || '').filter(Boolean).join('・');
@@ -2173,6 +2254,7 @@
                     `"${r.end}"`,
                     Number(r.duration).toFixed(1),
                     `"${(r.groupName || '').replace(/"/g, '""')}"`,
+                    `"${roomStr}"`,
                     `"${catLabel}"`,
                     `"${getFeeLabel(r.feeType || 'paid')}"`,
                     `"${purLabel}"`,
@@ -2257,11 +2339,13 @@
             selectedCategory = record.category || null;
             selectedFeeType = record.feeType || 'paid';
             selectedPurpose = record.purpose || null;
+            selectedRooms = Array.isArray(record.rooms) ? [...record.rooms] : [];
             selectedFacilities = Array.isArray(record.facilities) ? [...record.facilities] : [];
 
             calculateDuration();
             clearTimeSlotHighlight();
             renderFormUI();
+            syncRoomButtonsUI();
             if (selectedCategory) selectCategory(selectedCategory);
             if (selectedFeeType) selectFeeType(selectedFeeType);
             if (selectedPurpose) selectPurpose(selectedPurpose);
@@ -2379,11 +2463,36 @@
         // ------------------------------------------
         // 10-b. 登録団体（追加・編集・削除）管理
         // ------------------------------------------
+        let presetSelectedRooms = [];
+
+        function renderPresetRoomOptions() {
+            const container = document.getElementById('preset-room-options');
+            if (!container) return;
+            container.innerHTML = ROOMS.map(r => {
+                const active = presetSelectedRooms.includes(r.id);
+                return `
+                    <button type="button" onclick="togglePresetRoom('${r.id}')"
+                        class="px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-colors ${active ? 'border-gym-600 bg-gym-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}">
+                        <i class="${active ? 'fa-solid fa-square-check text-white' : 'fa-regular fa-square text-slate-400'}"></i>
+                        <span>${r.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function togglePresetRoom(roomId) {
+            const idx = presetSelectedRooms.indexOf(roomId);
+            if (idx === -1) presetSelectedRooms.push(roomId);
+            else presetSelectedRooms.splice(idx, 1);
+            renderPresetRoomOptions();
+        }
+
         function populatePresetSelectOptions() {
             const catSel = document.getElementById('preset-category-select');
             const purSel = document.getElementById('preset-purpose-select');
             catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
             purSel.innerHTML = PURPOSES.map(p => `<option value="${p.id}">${p.emoji} ${p.label}</option>`).join('');
+            renderPresetRoomOptions();
         }
 
         function openPresetModal() {
@@ -2405,6 +2514,8 @@
             document.getElementById('preset-feetype-select').value = 'paid';
             document.getElementById('preset-purpose-select').value = PURPOSES[0].id;
             document.getElementById('preset-participants-input').value = '10';
+            presetSelectedRooms = [];
+            renderPresetRoomOptions();
 
             document.getElementById('preset-form-title').innerHTML = '<i class="fa-solid fa-circle-plus"></i> 新規団体を追加';
             document.getElementById('preset-submit-label').textContent = 'リストに追加';
@@ -2423,6 +2534,8 @@
             document.getElementById('preset-feetype-select').value = g.feeType || 'paid';
             document.getElementById('preset-purpose-select').value = g.purpose || PURPOSES[0].id;
             document.getElementById('preset-participants-input').value = g.participants || 10;
+            presetSelectedRooms = Array.isArray(g.rooms) ? [...g.rooms] : [];
+            renderPresetRoomOptions();
 
             document.getElementById('preset-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> 登録団体を編集中';
             document.getElementById('preset-submit-label').textContent = '変更を保存';
@@ -2443,7 +2556,7 @@
             if (!name || !rep) return;
 
             const groups = getPresetGroups();
-            const item = { name, rep, category, feeType, purpose, participants };
+            const item = { name, rep, category, feeType, purpose, participants, rooms: [...presetSelectedRooms] };
 
             if (editIdx >= 0 && editIdx < groups.length) {
                 groups[editIdx] = item;
@@ -2488,12 +2601,14 @@
                 const catLabel = CATEGORIES.find(c => c.id === g.category)?.label || '';
                 const purObj = PURPOSES.find(p => p.id === g.purpose);
                 const purLabel = purObj ? `${purObj.emoji} ${purObj.label}` : '';
+                const roomLabels = (g.rooms || []).map(rid => ROOMS.find(rm => rm.id === rid)?.label).filter(Boolean).join('・');
                 return `
                     <div class="p-3 bg-white hover:bg-slate-50 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(g.name)}</div>
                             <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5">
                                 <span>代表: ${escapeHTML(g.rep)}</span>
+                                ${roomLabels ? `<span class="text-gym-700 font-semibold">・使用部屋: ${escapeHTML(roomLabels)}</span>` : ''}
                                 <span>・${catLabel}</span>
                                 <span>・${getFeeLabel(g.feeType || 'paid')}</span>
                                 <span>・${purLabel}</span>

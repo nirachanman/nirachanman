@@ -109,6 +109,8 @@
             .print-report th,.print-report td { border:1px solid #777; padding:1.5mm; overflow-wrap:anywhere; }
             .print-report th { background:#f1f3f5 !important; print-color-adjust:exact; text-align:center; }
             .print-report td.center { text-align:center; }
+            .print-report td.sun, .print-report span.sun { color:#dc2626 !important; font-weight:700; print-color-adjust:exact; }
+            .print-report td.sat, .print-report span.sat { color:#0284c7 !important; font-weight:700; print-color-adjust:exact; }
             .print-report .category-total { text-align:right; font-weight:700; padding:1.5mm; }
             .print-report tr { break-inside:avoid; }
             .print-report .print-footer { margin-top:3mm; text-align:right; font-size:8pt; }
@@ -1100,7 +1102,19 @@
             const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
             if (isNaN(d.getTime())) return String(dateStr);
             const days = ['日', '月', '火', '水', '木', '金', '土'];
-            return `${m[1]}-${m[2]}-${m[3]}(${days[d.getDay()]})`;
+            return `${Number(m[1])}年${Number(m[2])}月${Number(m[3])}日(${days[d.getDay()]})`;
+        }
+
+        function getPrintDayClass(dateStr) {
+            if (!dateStr) return '';
+            const m = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return '';
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            if (isNaN(d.getTime())) return '';
+            const day = d.getDay();
+            if (day === 0) return 'sun';
+            if (day === 6) return 'sat';
+            return '';
         }
 
         function getDateDayColorClass(dateStr) {
@@ -2240,7 +2254,7 @@
                 });
                 const totals = stats.reduce((a, x) => ({ paidCount:a.paidCount+x.paidCount, paidPeople:a.paidPeople+x.paidPeople, exemptCount:a.exemptCount+x.exemptCount, exemptPeople:a.exemptPeople+x.exemptPeople, totalCount:a.totalCount+x.totalCount, totalPeople:a.totalPeople+x.totalPeople }), {paidCount:0,paidPeople:0,exemptCount:0,exemptPeople:0,totalCount:0,totalPeople:0});
                 const body = stats.map(x => `<tr><td>${escapeHTML(x.label)}</td><td>${x.paidCount}件</td><td>${x.paidPeople}人</td><td>${x.exemptCount}件</td><td>${x.exemptPeople}人</td><td>${x.totalCount}件</td><td>${x.totalPeople}人</td></tr>`).join('');
-                return `<section class="annual-cover"><h1>${facility} 年間利用実績報告書</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：${formatDateWithDay(getTodayStr()).replace(/-/g,'/')}</span></div><p class="annual-lead">施設利用実績 総括表</p><div class="print-summary"><span>総利用件数：${records.length}件</span><span>延べ利用人数：${people}人</span></div><h2 class="annual-summary-title">区分別・有料／免除別 年間利用実績</h2><table class="annual-summary-table"><colgroup><col style="width:19%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"></colgroup><thead><tr><th rowspan="2">利用区分</th><th colspan="2">有料</th><th colspan="2">免除</th><th colspan="2">合計</th></tr><tr><th>件数</th><th>延べ人数</th><th>件数</th><th>延べ人数</th><th>件数</th><th>延べ人数</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>総合計</td><td>${totals.paidCount}件</td><td>${totals.paidPeople}人</td><td>${totals.exemptCount}件</td><td>${totals.exemptPeople}人</td><td>${totals.totalCount}件</td><td>${totals.totalPeople}人</td></tr></tfoot></table><div class="annual-notes"><span>作成者：</span><span>確認者：</span></div><div class="print-footer">施設名：${facility}</div></section>`;
+                return `<section class="annual-cover"><h1>${facility} 年間利用実績報告書</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：<span class="${getPrintDayClass(getTodayStr())}">${escapeHTML(formatDateWithDay(getTodayStr()))}</span></span></div><p class="annual-lead">施設利用実績 総括表</p><div class="print-summary"><span>総利用件数：${records.length}件</span><span>延べ利用人数：${people}人</span></div><h2 class="annual-summary-title">区分別・有料／免除別 年間利用実績</h2><table class="annual-summary-table"><colgroup><col style="width:19%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"><col style="width:13.5%"></colgroup><thead><tr><th rowspan="2">利用区分</th><th colspan="2">有料</th><th colspan="2">免除</th><th colspan="2">合計</th></tr><tr><th>件数</th><th>延べ人数</th><th>件数</th><th>延べ人数</th><th>件数</th><th>延べ人数</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td>総合計</td><td>${totals.paidCount}件</td><td>${totals.paidPeople}人</td><td>${totals.exemptCount}件</td><td>${totals.exemptPeople}人</td><td>${totals.totalCount}件</td><td>${totals.totalPeople}人</td></tr></tfoot></table><div class="annual-notes"><span>作成者：</span><span>確認者：</span></div><div class="print-footer">施設名：${facility}</div></section>`;
             })() : '';
             const sections=CATEGORIES.filter(c=>records.some(r=>r.category===c.id)).map(cat=>{
                 const items=records.filter(r=>r.category===cat.id);
@@ -2248,14 +2262,14 @@
                 const rows=items.map(r=>{
                     const pur=PURPOSES.find(p=>p.id===r.purpose)?.label||'';
                     const purpose=[pur,r.purposeDetail].filter((v,i,a)=>v&&a.indexOf(v)===i).join('：');
-                    return `<tr><td class="center">${escapeHTML(formatDateWithDay(r.date||''))}</td><td class="center">${escapeHTML(r.start||'')}〜${escapeHTML(r.end||'')}</td><td>${escapeHTML(r.groupName||'')}</td><td class="center">${escapeHTML(normalizeArea(r.area))}</td><td class="center">${escapeHTML(cat.label)}</td><td class="center">${escapeHTML(getFeeLabel(r.feeType||'paid'))}</td><td>${escapeHTML(purpose)}</td><td class="center">${Number(r.participants)||0}人</td></tr>`;
+                    return `<tr><td class="center ${getPrintDayClass(r.date)}">${escapeHTML(formatDateWithDay(r.date||''))}</td><td class="center">${escapeHTML(r.start||'')}〜${escapeHTML(r.end||'')}</td><td>${escapeHTML(r.groupName||'')}</td><td class="center">${escapeHTML(normalizeArea(r.area))}</td><td class="center">${escapeHTML(cat.label)}</td><td class="center">${escapeHTML(getFeeLabel(r.feeType||'paid'))}</td><td>${escapeHTML(purpose)}</td><td class="center">${Number(r.participants)||0}人</td></tr>`;
                 }).join('');
                 return `<section class="category-block"><h2>${escapeHTML(cat.label)}（${items.length}件・${subtotal}人）</h2>
-                <table><colgroup><col style="width:14%"><col style="width:12%"><col style="width:18%"><col style="width:8%"><col style="width:12%"><col style="width:8%"><col style="width:19%"><col style="width:9%"></colgroup>
+                <table><colgroup><col style="width:16%"><col style="width:11%"><col style="width:18%"><col style="width:8%"><col style="width:12%"><col style="width:8%"><col style="width:18%"><col style="width:9%"></colgroup>
                 <thead><tr><th>使用日</th><th>時間帯</th><th>使用団体名</th><th>場所</th><th>区分</th><th>有料／免除</th><th>使用目的</th><th>人数</th></tr></thead><tbody>${rows}</tbody></table><div class="category-total">区分小計：${items.length}件 ／ ${subtotal}人</div></section>`;
             }).join('');
             document.getElementById('print-report-root').innerHTML=`<article class="print-report">
-            ${annualSummary}<section class="${type === 'year' ? 'detail-start' : ''}"><h1>${facility} 利用実績明細表</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：${formatDateWithDay(getTodayStr()).replace(/-/g,'/')}</span></div>
+            ${annualSummary}<section class="${type === 'year' ? 'detail-start' : ''}"><h1>${facility} 利用実績明細表</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：<span class="${getPrintDayClass(getTodayStr())}">${escapeHTML(formatDateWithDay(getTodayStr()))}</span></span></div>
             <div class="print-summary"><span>総利用件数：${records.length}件</span><span>延べ利用人数：${people}人</span></div>${sections}
             <div class="print-footer">施設名：${facility}</div></section></article>`;
             closePrintSettings(); window.print();

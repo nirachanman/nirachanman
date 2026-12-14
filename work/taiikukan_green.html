@@ -309,7 +309,7 @@
                 </div>
                 <input type="hidden" id="preset-edit-index" value="-1">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label for="preset-name-input" class="block text-[11px] font-bold text-slate-600 mb-1">団体名 <span class="text-rose-500">*</span></label>
                         <input type="text" id="preset-name-input" required placeholder="例：川口卓球クラブ"
@@ -319,6 +319,15 @@
                         <label for="preset-rep-input" class="block text-[11px] font-bold text-slate-600 mb-1">代表者氏名 <span class="text-rose-500">*</span></label>
                         <input type="text" id="preset-rep-input" required placeholder="例：山田 太郎"
                             class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                    </div>
+                    <div>
+                        <label for="preset-area-select" class="block text-[11px] font-bold text-slate-600 mb-1">使用場所</label>
+                        <select id="preset-area-select"
+                            class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-gym-600">
+                            <option value="全面">全面</option>
+                            <option value="南面">南面</option>
+                            <option value="北面">北面</option>
+                        </select>
                     </div>
                 </div>
 
@@ -454,7 +463,7 @@
                             </div>
                         </div>
 
-                        <!-- 下段：開始時刻・終了時刻セレクト ＆ 各直下の微調整バー（全幅2カラムでゆとり確保） -->
+                        <!-- 下段：開始時刻・終了時刻セレクト ＆ 各直下の微調整バー -->
                         <div class="pt-4 border-t border-slate-100">
                             <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 md:gap-3 items-start">
                                 <!-- 左ボックス：開始時刻 ＋ 開始微調整 -->
@@ -506,12 +515,12 @@
                     </p>
                 </div>
 
-                <!-- ステップ 2: 使用団体名 ＆ 代表者氏名 -->
+                <!-- ステップ 2: 使用団体名 ＆ 代表者氏名 ＆ 使用場所 -->
                 <div id="card-group" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">2</span>
-                            使用団体名・代表者氏名
+                            使用団体名・代表者氏名・使用場所
                         </h2>
                         <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
                     </div>
@@ -563,8 +572,37 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- 使用場所 選択項目（全面・南面・北面） -->
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-compass text-gym-600"></i>
+                                <span>使用場所</span>
+                            </label>
+                            <span class="text-[11px] text-slate-500">※ 全面・南面・北面から1つ選択</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="area-options">
+                            <button type="button" onclick="selectArea('全面')" id="area-btn-全面"
+                                class="tap-card p-3 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm text-slate-800 select-none">
+                                <i class="fa-solid fa-expand text-gym-600"></i>
+                                <span>全面</span>
+                            </button>
+                            <button type="button" onclick="selectArea('南面')" id="area-btn-南面"
+                                class="tap-card p-3 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm text-slate-800 select-none">
+                                <i class="fa-solid fa-arrow-down text-amber-600"></i>
+                                <span>南面</span>
+                            </button>
+                            <button type="button" onclick="selectArea('北面')" id="area-btn-北面"
+                                class="tap-card p-3 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm text-slate-800 select-none">
+                                <i class="fa-solid fa-arrow-up text-sky-600"></i>
+                                <span>北面</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <p id="error-group" class="hidden mt-2.5 text-xs font-bold text-rose-600 flex items-center gap-1">
-                        <i class="fa-solid fa-circle-exclamation"></i> 使用団体名と代表者氏名の両方を入力してください。
+                        <i class="fa-solid fa-circle-exclamation"></i> 使用団体名・代表者氏名を入力し、使用場所（全面・南面・北面）を選択してください。
                     </p>
                 </div>
 
@@ -889,7 +927,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
                             </span>
-                            <input type="text" id="table-search-input" oninput="renderDashboard()" placeholder="団体名・代表者・備考で検索..."
+                            <input type="text" id="table-search-input" oninput="renderDashboard()" placeholder="団体名・使用場所・代表者・備考で検索..."
                                 class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-gym-500">
                         </div>
                     </div>
@@ -906,6 +944,7 @@
                                 <th class="py-3.5 px-4">使用日</th>
                                 <th class="py-3.5 px-4">時間帯 (時間)</th>
                                 <th class="py-3.5 px-4">使用団体名</th>
+                                <th class="py-3.5 px-4">使用場所</th>
                                 <th class="py-3.5 px-4">区分</th>
                                 <th class="py-3.5 px-4">有料／免除</th>
                                 <th class="py-3.5 px-4">使用目的</th>
@@ -948,8 +987,9 @@
         // ------------------------------------------
         // 1. マスター定義＆クラウド連携設定
         // ------------------------------------------
-        // ★新しい社会体育館用GASのウェブアプリURLをここに設定するか、画面上部の歯車から入力してください
-        const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzhYNM69mNPuyr3GideVg9z4IHFwzXUZkAJrs7KREtElC5Mj9jTwPhSqHm5sIoM2tSvjg/exec';
+        const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbygX5nO1vQVvhUR38m1IQNcubOqJH87VQNogzCIyRLwXPYsCSqndxX4GsWDB41-N3lP/exec';
+
+        const AREAS = ['全面', '南面', '北面'];
 
         const CATEGORIES = [
             { id: 'general_in', label: '一般・成年（町内）', icon: 'fa-user-group', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', barColor: 'bg-emerald-500' },
@@ -975,15 +1015,28 @@
             { id: 'other', label: 'その他', emoji: '📋' }
         ];
 
-        // 登録団体の初期値は空（「登録団体の編集」から新たに追加する運用）
         const DEFAULT_PRESET_GROUPS = [];
+
+        function normalizeArea(val) {
+            const s = String(val || '').trim();
+            if (AREAS.includes(s)) return s;
+            if (s.includes('南')) return '南面';
+            if (s.includes('北')) return '北面';
+            if (s.includes('全')) return '全面';
+            return '全面';
+        }
 
         function getPresetGroups() {
             const raw = localStorage.getItem(PRESET_GROUPS_KEY);
             if (raw) {
                 try {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) return parsed;
+                    if (Array.isArray(parsed)) {
+                        return parsed.map(item => ({
+                            ...item,
+                            area: normalizeArea(item && item.area)
+                        }));
+                    }
                 } catch (e) {}
             }
             return DEFAULT_PRESET_GROUPS.map(item => ({ ...item }));
@@ -1008,16 +1061,17 @@
             { id: 'mic', label: '放送・マイク設備' }
         ];
 
-        const STORAGE_KEY = 'taiikukan_green3_logbook_records_v1';
-        const PENDING_UPDATES_KEY = 'taiikukan_green3_logbook_pending_updates_v1';
+        const STORAGE_KEY = 'taiikukan_green3_logbook_records_v2';
+        const PENDING_UPDATES_KEY = 'taiikukan_green3_logbook_pending_updates_v2';
         const FACILITY_NAME_KEY = 'taiikukan_green3_facility_name_v1';
         const GAS_URL_KEY = 'taiikukan_green3_gas_webapp_url_v1';
-        const PRESET_GROUPS_KEY = 'taiikukan_green3_preset_groups_v1';
+        const PRESET_GROUPS_KEY = 'taiikukan_green3_preset_groups_v2';
 
         // ------------------------------------------
         // 2. アプリケーション状態管理
         // ------------------------------------------
         let logRecords = [];
+        let selectedArea = null;
         let selectedCategory = null;
         let selectedFeeType = null;
         let selectedPurpose = null;
@@ -1129,7 +1183,6 @@
         }
 
         function renderFormUI() {
-            // 使用団体クイック入力チップ
             const presetGroups = getPresetGroups();
             const presetContainer = document.getElementById('preset-groups-container');
             if (presetGroups.length === 0) {
@@ -1140,11 +1193,11 @@
                         class="tap-card px-3 py-1.5 rounded-lg bg-white hover:bg-gym-50 border border-slate-300 hover:border-gym-400 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs">
                         <i class="fa-solid fa-plus text-gym-600 text-[10px]"></i>
                         <span>${escapeHTML(g.name)}</span>
+                        <span class="px-1.5 py-0.2 rounded bg-slate-100 text-[10px] text-slate-500">${escapeHTML(normalizeArea(g.area))}</span>
                     </button>
                 `).join('');
             }
 
-            // 利用区分タイル
             const catGrid = document.getElementById('category-grid');
             catGrid.innerHTML = CATEGORIES.map(cat => `
                 <button type="button" onclick="selectCategory('${cat.id}')" id="cat-btn-${cat.id}"
@@ -1156,7 +1209,6 @@
                 </button>
             `).join('');
 
-            // 使用目的チップ
             const purposeGrid = document.getElementById('purpose-chips');
             purposeGrid.innerHTML = PURPOSES.map(p => `
                 <button type="button" onclick="selectPurpose('${p.id}')" id="purpose-btn-${p.id}"
@@ -1166,7 +1218,6 @@
                 </button>
             `).join('');
 
-            // 設備利用チェックチップ
             const facContainer = document.getElementById('facility-options');
             facContainer.innerHTML = FACILITIES.map(f => `
                 <button type="button" onclick="toggleFacility('${f.id}')" id="fac-btn-${f.id}"
@@ -1203,7 +1254,8 @@
                     const parsed = JSON.parse(raw);
                     logRecords = Array.isArray(parsed) ? parsed.map(r => ({
                         ...r,
-                        id: (/^\d+$/.test(String(r.id))) ? Number(r.id) : r.id
+                        id: (/^\d+$/.test(String(r.id))) ? Number(r.id) : r.id,
+                        area: normalizeArea(r.area)
                     })) : [];
                 } catch (e) {
                     logRecords = [];
@@ -1275,7 +1327,6 @@
             }
         }
 
-        // GASから全記録を取得して同期
         async function syncFromCloud(showNotification = false) {
             const gasUrl = getGasUrl();
             if (!gasUrl) {
@@ -1298,6 +1349,7 @@
                         const rf = String(p.feeType || '').trim();
                         return {
                             ...p,
+                            area: normalizeArea(p.area),
                             feeType: (rf === 'exempt' || rf === '免除') ? 'exempt' : 'paid'
                         };
                     });
@@ -1311,11 +1363,14 @@
                     logRecords = json.records.map(r => {
                         const rawFee = String(r.feeType || '').trim();
                         const normFee = (rawFee === 'exempt' || rawFee === '免除') ? 'exempt' : 'paid';
+                        const rawDur = Number(r.duration);
+                        const safeDur = (Number.isFinite(rawDur) && rawDur >= 0 && rawDur <= 24) ? Math.round(rawDur * 100) / 100 : 0;
                         return {
                             ...r,
                             id: Number(r.id) || r.id,
+                            area: normalizeArea(r.area),
                             feeType: normFee,
-                            duration: Number(r.duration) || 0,
+                            duration: safeDur,
                             participants: Number(r.participants) || 0,
                             facilities: Array.isArray(r.facilities) ? r.facilities : (typeof r.facilities === 'string' && r.facilities ? r.facilities.split(',') : [])
                         };
@@ -1345,7 +1400,6 @@
             }
         }
 
-        // GASへ新規登録または削除リクエストを送信
         async function postToCloud(payload) {
             const gasUrl = getGasUrl();
             if (!gasUrl) return true;
@@ -1417,6 +1471,23 @@
             }
         }
 
+        function selectArea(areaName) {
+            selectedArea = AREAS.includes(areaName) ? areaName : null;
+            clearError('group');
+
+            AREAS.forEach(a => {
+                const btn = document.getElementById(`area-btn-${a}`);
+                if (!btn) return;
+                if (a === selectedArea) {
+                    btn.classList.remove('border-amber-300/90', 'bg-amber-50/55');
+                    btn.classList.add('border-gym-600', 'bg-gym-50/80', 'ring-2', 'ring-gym-500/20');
+                } else {
+                    btn.classList.add('border-amber-300/90', 'bg-amber-50/55');
+                    btn.classList.remove('border-gym-600', 'bg-gym-50/80', 'ring-2', 'ring-gym-500/20');
+                }
+            });
+        }
+
         function selectCategory(catId) {
             selectedCategory = catId;
             clearError('category');
@@ -1479,6 +1550,7 @@
             document.getElementById('entry-group-name').value = preset.name;
             document.getElementById('entry-rep-name').value = preset.rep;
             document.getElementById('entry-participants').value = preset.participants;
+            selectArea(normalizeArea(preset.area));
             selectCategory(preset.category);
             selectFeeType(preset.feeType || 'paid');
             selectPurpose(preset.purpose);
@@ -1554,7 +1626,7 @@
                 document.getElementById('error-time').classList.remove('hidden');
                 firstInvalidEl = document.getElementById('card-datetime');
             }
-            if (!groupName || !repName) {
+            if (!groupName || !repName || !selectedArea) {
                 document.getElementById('error-group').classList.remove('hidden');
                 if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-group');
             }
@@ -1593,6 +1665,7 @@
                 start: startVal,
                 end: endVal,
                 duration: duration,
+                area: selectedArea,
                 category: selectedCategory,
                 feeType: selectedFeeType,
                 groupName: groupName,
@@ -1623,7 +1696,7 @@
                     showToast(isEditing ? `「${groupName}」の変更をクラウドに保存しました` : `「${groupName}」の日誌をクラウドに記録しました！`, 'success');
                 } else {
                     if (isEditing) savePendingCloudUpdate(newRecord);
-                    showToast(isEditing ? '端末内の変更は保存しました。クラウド更新は未反映のため、GAS側の update 対応が必要です。' : '端末に保存しましたが、クラウド送信に失敗しました', 'error');
+                    showToast(isEditing ? '端末内の変更は保存しました。クラウド更新は未反映です。' : '端末に保存しましたが、クラウド送信に失敗しました', 'error');
                 }
             } else {
                 showToast(isEditing ? `「${groupName}」の利用記録を更新しました` : `「${groupName}」の利用日誌を記録しました！`, 'success');
@@ -1656,6 +1729,7 @@
                 b.classList.add('border-slate-200', 'bg-slate-50');
             });
 
+            selectedArea = null;
             selectedCategory = null;
             selectedFeeType = null;
             selectedPurpose = null;
@@ -1668,6 +1742,7 @@
             document.getElementById('entry-notes').value = '';
 
             renderFormUI();
+            selectArea(null);
             updateRequiredInputStyles();
             ['time', 'category', 'feetype', 'group', 'purpose'].forEach(clearError);
 
@@ -1748,7 +1823,6 @@
             renderDashboard();
         }
 
-        // 台帳専用：保存済み記録から年月候補を作成し、選択状態を維持する
         function updateLedgerMonthOptions() {
             const select = document.getElementById('ledger-month-select');
             if (!select) return;
@@ -1784,7 +1858,7 @@
                 if (selectedCat !== 'all' && r.category !== selectedCat) return false;
                 if (selectedFee !== 'all' && (r.feeType || 'paid') !== selectedFee) return false;
                 if (keyword) {
-                    const targetText = `${r.groupName || ''} ${r.repName || ''} ${r.purposeDetail || ''} ${r.notes || ''}`.toLowerCase();
+                    const targetText = `${r.groupName || ''} ${r.area || ''} ${r.repName || ''} ${r.purposeDetail || ''} ${r.notes || ''}`.toLowerCase();
                     if (!targetText.includes(keyword)) return false;
                 }
                 return true;
@@ -1811,7 +1885,7 @@
                 if (selectedFee !== 'all' && (r.feeType || 'paid') !== selectedFee) return false;
 
                 if (keyword) {
-                    const targetText = `${r.groupName} ${r.repName} ${r.purposeDetail} ${r.notes}`.toLowerCase();
+                    const targetText = `${r.groupName} ${r.area || ''} ${r.repName} ${r.purposeDetail} ${r.notes}`.toLowerCase();
                     if (!targetText.includes(keyword)) return false;
                 }
 
@@ -1822,13 +1896,19 @@
             });
         }
 
+        function safeHoursValue(val) {
+            const n = Number(val);
+            if (!Number.isFinite(n) || Math.abs(n) > 100000) return 0;
+            return n;
+        }
+
         function renderDashboard() {
             updateLedgerMonthOptions();
             const filtered = getFilteredRecords();
 
             const totalCount = filtered.length;
             const totalPeople = filtered.reduce((sum, r) => sum + (Number(r.participants) || 0), 0);
-            const totalHours = filtered.reduce((sum, r) => sum + (Number(r.duration) || 0), 0);
+            const totalHours = filtered.reduce((sum, r) => sum + safeHoursValue(r.duration), 0);
 
             document.getElementById('kpi-count').textContent = totalCount.toLocaleString();
             document.getElementById('kpi-people').textContent = totalPeople.toLocaleString();
@@ -1844,14 +1924,13 @@
                 document.getElementById('kpi-top-purpose').textContent = topObj ? `${topObj.emoji} ${topObj.label}` : '-';
             }
 
-            // 有料／免除 別集計パネル描画
             const feeSummaryEl = document.getElementById('fee-summary-grid');
             const paidItems = filtered.filter(r => (r.feeType || 'paid') === 'paid');
             const exemptItems = filtered.filter(r => r.feeType === 'exempt');
             const calcStats = (arr) => ({
                 count: arr.length,
                 people: arr.reduce((s, r) => s + (Number(r.participants) || 0), 0),
-                hours: arr.reduce((s, r) => s + (Number(r.duration) || 0), 0),
+                hours: arr.reduce((s, r) => s + safeHoursValue(r.duration), 0),
                 pct: totalCount > 0 ? Math.round((arr.length / totalCount) * 100) : 0
             });
             const paidStats = calcStats(paidItems);
@@ -1904,7 +1983,6 @@
                 </div>
             `;
 
-            // チャート1: 区分別
             const catChartEl = document.getElementById('chart-categories');
             if (totalCount === 0) {
                 catChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
@@ -1928,7 +2006,6 @@
                 }).join('');
             }
 
-            // チャート2: 使用目的別
             const purChartEl = document.getElementById('chart-purposes');
             if (totalCount === 0) {
                 purChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
@@ -1961,7 +2038,6 @@
                 }).join('');
             }
 
-            // チャート3: 時間帯別
             const timeChartEl = document.getElementById('chart-timeslots');
             if (totalCount === 0) {
                 timeChartEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">該当データがありません</div>`;
@@ -1974,19 +2050,20 @@
                 ];
 
                 filtered.forEach(r => {
-                    const startHour = parseInt(r.start.split(':')[0], 10);
+                    const startHour = parseInt((r.start || '09:00').split(':')[0], 10);
+                    const dur = safeHoursValue(r.duration);
                     if (startHour < 9) {
                         slots[0].count++;
-                        slots[0].hours += r.duration;
+                        slots[0].hours += dur;
                     } else if (startHour < 12) {
                         slots[1].count++;
-                        slots[1].hours += r.duration;
+                        slots[1].hours += dur;
                     } else if (startHour < 17) {
                         slots[2].count++;
-                        slots[2].hours += r.duration;
+                        slots[2].hours += dur;
                     } else {
                         slots[3].count++;
-                        slots[3].hours += r.duration;
+                        slots[3].hours += dur;
                     }
                 });
 
@@ -2008,7 +2085,6 @@
                 }).join('');
             }
 
-            // 台帳一覧は集計期間とは独立して年月を選択表示する
             const ledgerFiltered = getLedgerFilteredRecords();
             const ledgerMonth = document.getElementById('ledger-month-select')?.value || 'all';
             const ledgerLabel = document.getElementById('ledger-result-label');
@@ -2017,12 +2093,11 @@
                 ledgerLabel.textContent = `${monthText}：${ledgerFiltered.length.toLocaleString()}件を表示`;
             }
 
-            // テーブル描画
             const tbody = document.getElementById('logbook-tbody');
             if (ledgerFiltered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="10" class="py-12 text-center text-slate-400">
+                        <td colspan="11" class="py-12 text-center text-slate-400">
                             <i class="fa-regular fa-folder-open text-3xl mb-2 block"></i>
                             表示する利用記録がありません。「利用日誌の入力」タブから新規記録を入力してください。
                         </td>
@@ -2035,15 +2110,21 @@
                 const catObj = CATEGORIES.find(c => c.id === r.category) || CATEGORIES[CATEGORIES.length - 1];
                 const purObj = PURPOSES.find(p => p.id === r.purpose) || PURPOSES[PURPOSES.length - 1];
                 const facLabels = (r.facilities || []).map(fid => FACILITIES.find(f => f.id === fid)?.label).filter(Boolean);
+                const areaLabel = normalizeArea(r.area);
 
                 return `
                     <tr class="hover:bg-slate-50/90 transition-colors">
                         <td class="py-3.5 px-4 font-semibold text-slate-700 whitespace-nowrap">${escapeHTML(r.date)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="font-bold text-slate-800">${escapeHTML(r.start)}〜${escapeHTML(r.end)}</div>
-                            <div class="text-[11px] text-slate-400">${Number(r.duration).toFixed(1)}時間</div>
+                            <div class="text-[11px] text-slate-400">${safeHoursValue(r.duration).toFixed(1)}時間</div>
                         </td>
                         <td class="py-3.5 px-4 font-bold text-slate-900 min-w-[140px]">${escapeHTML(r.groupName)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border bg-tealbrand-50 text-tealbrand-700 border-tealbrand-200">
+                                ${escapeHTML(areaLabel)}
+                            </span>
+                        </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${catObj.badgeClass}">
                                 ${catObj.label}
@@ -2144,11 +2225,11 @@
                 const rows=items.map(r=>{
                     const pur=PURPOSES.find(p=>p.id===r.purpose)?.label||'';
                     const purpose=[pur,r.purposeDetail].filter((v,i,a)=>v&&a.indexOf(v)===i).join('：');
-                    return `<tr><td class="center">${escapeHTML(r.date||'')}</td><td class="center">${escapeHTML(r.start||'')}〜${escapeHTML(r.end||'')}</td><td>${escapeHTML(r.groupName||'')}</td><td class="center">${escapeHTML(cat.label)}</td><td class="center">${escapeHTML(getFeeLabel(r.feeType||'paid'))}</td><td>${escapeHTML(purpose)}</td><td class="center">${Number(r.participants)||0}人</td></tr>`;
+                    return `<tr><td class="center">${escapeHTML(r.date||'')}</td><td class="center">${escapeHTML(r.start||'')}〜${escapeHTML(r.end||'')}</td><td>${escapeHTML(r.groupName||'')}</td><td class="center">${escapeHTML(normalizeArea(r.area))}</td><td class="center">${escapeHTML(cat.label)}</td><td class="center">${escapeHTML(getFeeLabel(r.feeType||'paid'))}</td><td>${escapeHTML(purpose)}</td><td class="center">${Number(r.participants)||0}人</td></tr>`;
                 }).join('');
                 return `<section class="category-block"><h2>${escapeHTML(cat.label)}（${items.length}件・${subtotal}人）</h2>
-                <table><colgroup><col style="width:12%"><col style="width:13%"><col style="width:21%"><col style="width:12%"><col style="width:10%"><col style="width:22%"><col style="width:10%"></colgroup>
-                <thead><tr><th>使用日</th><th>時間帯</th><th>使用団体名</th><th>区分</th><th>有料／免除</th><th>使用目的</th><th>人数</th></tr></thead><tbody>${rows}</tbody></table><div class="category-total">区分小計：${items.length}件 ／ ${subtotal}人</div></section>`;
+                <table><colgroup><col style="width:11%"><col style="width:12%"><col style="width:19%"><col style="width:8%"><col style="width:12%"><col style="width:9%"><col style="width:20%"><col style="width:9%"></colgroup>
+                <thead><tr><th>使用日</th><th>時間帯</th><th>使用団体名</th><th>場所</th><th>区分</th><th>有料／免除</th><th>使用目的</th><th>人数</th></tr></thead><tbody>${rows}</tbody></table><div class="category-total">区分小計：${items.length}件 ／ ${subtotal}人</div></section>`;
             }).join('');
             document.getElementById('print-report-root').innerHTML=`<article class="print-report">
             ${annualSummary}<section class="${type === 'year' ? 'detail-start' : ''}"><h1>${facility} 利用実績明細表</h1><div class="print-meta"><span>対象期間：${label}</span><span>出力日：${getTodayStr().replace(/-/g,'/')}</span></div>
@@ -2165,7 +2246,7 @@
             }
 
             const facilityName = document.getElementById('facility-name-input').value || '川口地区 社会体育館';
-            const headers = ['使用日', '開始時刻', '終了時刻', '利用時間(h)', '使用団体名', '利用区分', '有料／免除', '使用目的', '活動内容', '参加者人数(人)', '代表者氏名', '設備利用', '備考'];
+            const headers = ['使用日', '開始時刻', '終了時刻', '利用時間(h)', '使用団体名', '使用場所', '利用区分', '有料／免除', '使用目的', '活動内容', '参加者人数(人)', '代表者氏名', '設備利用', '備考'];
 
             const rows = filtered.map(r => {
                 const catLabel = CATEGORIES.find(c => c.id === r.category)?.label || '';
@@ -2176,8 +2257,9 @@
                     `"${r.date}"`,
                     `"${r.start}"`,
                     `"${r.end}"`,
-                    Number(r.duration).toFixed(1),
+                    safeHoursValue(r.duration).toFixed(1),
                     `"${(r.groupName || '').replace(/"/g, '""')}"`,
+                    `"${normalizeArea(r.area)}"`,
                     `"${catLabel}"`,
                     `"${getFeeLabel(r.feeType || 'paid')}"`,
                     `"${purLabel}"`,
@@ -2189,7 +2271,7 @@
                 ].join(',');
             });
 
-            const csvContent = '\ufeff' + [headers.join(','), ...rows].join('\n');
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2259,6 +2341,7 @@
             document.getElementById('entry-participants').value = Number(record.participants) || 1;
             document.getElementById('entry-notes').value = record.notes || '';
 
+            selectedArea = normalizeArea(record.area);
             selectedCategory = record.category || null;
             selectedFeeType = record.feeType || 'paid';
             selectedPurpose = record.purpose || null;
@@ -2267,6 +2350,7 @@
             calculateDuration();
             clearTimeSlotHighlight();
             renderFormUI();
+            selectArea(selectedArea);
             if (selectedCategory) selectCategory(selectedCategory);
             if (selectedFeeType) selectFeeType(selectedFeeType);
             if (selectedPurpose) selectPurpose(selectedPurpose);
@@ -2406,6 +2490,7 @@
             document.getElementById('preset-edit-index').value = '-1';
             document.getElementById('preset-name-input').value = '';
             document.getElementById('preset-rep-input').value = '';
+            document.getElementById('preset-area-select').value = '全面';
             document.getElementById('preset-category-select').value = CATEGORIES[0].id;
             document.getElementById('preset-feetype-select').value = 'paid';
             document.getElementById('preset-purpose-select').value = PURPOSES[0].id;
@@ -2424,6 +2509,7 @@
             document.getElementById('preset-edit-index').value = String(idx);
             document.getElementById('preset-name-input').value = g.name || '';
             document.getElementById('preset-rep-input').value = g.rep || '';
+            document.getElementById('preset-area-select').value = normalizeArea(g.area);
             document.getElementById('preset-category-select').value = g.category || CATEGORIES[0].id;
             document.getElementById('preset-feetype-select').value = g.feeType || 'paid';
             document.getElementById('preset-purpose-select').value = g.purpose || PURPOSES[0].id;
@@ -2439,6 +2525,7 @@
             e.preventDefault();
             const name = document.getElementById('preset-name-input').value.trim();
             const rep = document.getElementById('preset-rep-input').value.trim();
+            const area = normalizeArea(document.getElementById('preset-area-select').value);
             const category = document.getElementById('preset-category-select').value;
             const feeType = document.getElementById('preset-feetype-select').value;
             const purpose = document.getElementById('preset-purpose-select').value;
@@ -2448,7 +2535,7 @@
             if (!name || !rep) return;
 
             const groups = getPresetGroups();
-            const item = { name, rep, category, feeType, purpose, participants };
+            const item = { name, rep, area, category, feeType, purpose, participants };
 
             if (editIdx >= 0 && editIdx < groups.length) {
                 groups[editIdx] = item;
@@ -2498,7 +2585,8 @@
                         <div class="min-w-0">
                             <div class="font-bold text-sm text-slate-800 truncate">${escapeHTML(g.name)}</div>
                             <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5">
-                                <span>代表: ${escapeHTML(g.rep)}</span>
+                                <span>場所: ${escapeHTML(normalizeArea(g.area))}</span>
+                                <span>・代表: ${escapeHTML(g.rep)}</span>
                                 <span>・${catLabel}</span>
                                 <span>・${getFeeLabel(g.feeType || 'paid')}</span>
                                 <span>・${purLabel}</span>

@@ -93,6 +93,17 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        @keyframes syncPulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+            }
+            50% {
+                box-shadow: 0 0 0 5px rgba(245, 158, 11, 0);
+            }
+        }
+        .syncing-badge-active {
+            animation: syncPulseGlow 1.3s ease-in-out infinite;
+        }
         #print-report-root { display:none; }
         @media print {
             @page { size:A4 portrait; margin:12mm; }
@@ -160,7 +171,7 @@
                                 <span class="text-slate-300">|</span>
                                 <!-- クラウド同期ステータスバッジ -->
                                 <button type="button" onclick="openCloudSettingsModal()" id="sync-status-badge"
-                                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                                    class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs leading-none font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
                                     title="クリックしてクラウド同期（Googleスプレッドシート連携）を設定">
                                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
                                     <span id="sync-status-text">端末内保存のみ</span>
@@ -1293,22 +1304,22 @@
             const text = document.getElementById('sync-status-text');
 
             if (!gasUrl) {
-                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+                badge.className = 'inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs leading-none font-bold bg-slate-100 text-slate-600 border border-transparent hover:bg-slate-200 transition-colors';
                 dot.className = 'w-2 h-2 rounded-full bg-slate-400';
                 text.textContent = '端末内保存（クラウド未設定）';
                 return;
             }
 
             if (state === 'syncing') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-                text.textContent = '同期中...';
+                badge.className = 'syncing-badge-active inline-flex items-center gap-1.5 h-6 px-3 rounded-full text-xs leading-none font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 text-white border border-amber-400 shadow-md';
+                dot.className = 'fa-solid fa-arrows-rotate fa-spin text-white text-xs leading-none';
+                text.innerHTML = '同期中<span class="inline-block animate-pulse ml-0.5">...</span>';
             } else if (state === 'error') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+                badge.className = 'inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs leading-none font-bold bg-rose-50 text-rose-700 border border-rose-200';
                 dot.className = 'w-2 h-2 rounded-full bg-rose-500';
                 text.textContent = '同期エラー（再試行可）';
             } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200';
+                badge.className = 'inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs leading-none font-bold bg-blue-50 text-blue-700 border border-blue-200';
                 dot.className = 'w-2 h-2 rounded-full bg-blue-500';
                 text.textContent = 'クラウド同期済み';
             }

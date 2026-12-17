@@ -479,10 +479,10 @@
                             <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 md:gap-3 items-start">
                                 <!-- 左ボックス：開始時刻 ＋ 開始微調整 -->
                                 <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col gap-2.5">
-                                    <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center justify-start gap-3">
                                         <label for="entry-start" class="text-xs font-bold text-slate-700 shrink-0">開始時刻</label>
                                         <select id="entry-start" onchange="onManualTimeChange()" aria-label="開始時刻"
-                                            class="w-36 sm:w-40 px-3.5 py-2 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                                            class="w-32 sm:w-36 px-3 py-2 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
                                         </select>
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5">
@@ -501,10 +501,10 @@
 
                                 <!-- 右ボックス：終了時刻 ＋ 終了微調整 -->
                                 <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex flex-col gap-2.5">
-                                    <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center justify-start gap-3">
                                         <label for="entry-end" class="text-xs font-bold text-slate-700 shrink-0">終了時刻</label>
                                         <select id="entry-end" onchange="onManualTimeChange()" aria-label="終了時刻"
-                                            class="w-36 sm:w-40 px-3.5 py-2 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
+                                            class="w-32 sm:w-36 px-3 py-2 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600">
                                         </select>
                                     </div>
                                     <div class="flex items-center justify-between gap-1.5">
@@ -996,7 +996,7 @@
         const CATEGORIES = [
             { id: 'general_in', label: '一般・成年（町内）', icon: 'fa-user-group', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200', barColor: 'bg-blue-500' },
             { id: 'youth', label: '小中高・青少年', icon: 'fa-child-reaching', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200', barColor: 'bg-sky-500' },
-            { id: 'senior', label: '高齢者・シニア', icon: 'fa-heart-pulse', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', barColor: 'bg-amber-500' },
+            { id: 'senior', label: '高齢者・障がい者', icon: 'fa-heart-pulse', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', barColor: 'bg-amber-500' },
             { id: 'general_out', label: '一般（町外）', icon: 'fa-car-side', badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200', barColor: 'bg-indigo-500' },
             { id: 'event', label: '大会・イベント・体育', icon: 'fa-trophy', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200', barColor: 'bg-purple-500' },
             { id: 'kominkan_project', label: '公民館事業', icon: 'fa-landmark', badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-200', barColor: 'bg-cyan-500' },

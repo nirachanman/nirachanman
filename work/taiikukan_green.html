@@ -2491,8 +2491,8 @@
                 info: 'fa-circle-info'
             };
 
-            toast.className = `${styles[type]} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHTML(message)}</span>`;
 
             container.appendChild(toast);
             setTimeout(() => {

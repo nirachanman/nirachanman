@@ -589,56 +589,11 @@
                     </div>
                 </div>
 
-                <!-- ステップ 3: 利用区分 -->
-                <div id="card-category" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">3</span>
-                            利用区分
-                        </h2>
-                        <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mb-4">該当する利用者区分を1つタップしてください（登録団体クイック入力時は自動選択されます）。</p>
-
-                    <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                        <!-- JSで動的描画 -->
-                    </div>
-                    <p id="error-category" class="hidden mt-2.5 text-xs font-bold text-rose-600 flex items-center gap-1">
-                        <i class="fa-solid fa-circle-exclamation"></i> 利用区分を選択してください。
-                    </p>
-
-                    <!-- 有料／免除 選択ボタン（利用区分とは別に独立選択） -->
-                    <div class="mt-5 pt-4 border-t border-slate-100">
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <i class="fa-solid fa-yen-sign text-gym-600"></i>
-                                <span>有料／免除の選択</span>
-                            </label>
-                            <span class="text-[11px] text-slate-500">※ 区分とは別に選択できます</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <button type="button" onclick="selectFeeType('paid')" id="fee-btn-paid"
-                                class="tap-card p-3.5 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2.5 font-bold text-sm text-slate-800 select-none">
-                                <i class="fa-solid fa-coins text-amber-600"></i>
-                                <span>有料</span>
-                            </button>
-                            <button type="button" onclick="selectFeeType('exempt')" id="fee-btn-exempt"
-                                class="tap-card p-3.5 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2.5 font-bold text-sm text-slate-800 select-none">
-                                <i class="fa-solid fa-shield-halved text-sky-600"></i>
-                                <span>免除</span>
-                            </button>
-                        </div>
-                        <p id="error-feetype" class="hidden mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
-                            <i class="fa-solid fa-circle-exclamation"></i> 有料または免除を選択してください。
-                        </p>
-                    </div>
-                </div>
-
-                <!-- ステップ 4: 使用目的・参加者人数 -->
+                <!-- ステップ 3: 使用目的・参加者人数 -->
                 <div id="card-purpose" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">4</span>
+                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">3</span>
                             使用目的・参加者人数
                         </h2>
                         <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
@@ -681,6 +636,51 @@
                     <p id="error-purpose" class="hidden mt-3 text-xs font-bold text-rose-600 flex items-center gap-1">
                         <i class="fa-solid fa-circle-exclamation"></i> 使用目的を選択し、参加者人数を1人以上で入力してください。
                     </p>
+                </div>
+
+                <!-- ステップ 4: 利用区分 -->
+                <div id="card-category" class="bg-gradient-to-b from-gym-50/45 to-white rounded-2xl p-5 sm:p-7 shadow-sm border-2 border-gym-300/80 border-t-4 border-t-gym-600">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-gym-100 text-gym-700 flex items-center justify-center text-sm font-bold">4</span>
+                            利用区分
+                        </h2>
+                        <span class="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-md">必須</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">該当する利用者区分を1つタップしてください（登録団体クイック入力時は自動選択されます）。</p>
+
+                    <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                        <!-- JSで動的描画 -->
+                    </div>
+                    <p id="error-category" class="hidden mt-2.5 text-xs font-bold text-rose-600 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> 利用区分を選択してください。
+                    </p>
+
+                    <!-- 有料／免除 選択ボタン（利用区分とは別に独立選択） -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-yen-sign text-gym-600"></i>
+                                <span>有料／免除の選択</span>
+                            </label>
+                            <span class="text-[11px] text-slate-500">※ 区分とは別に選択できます</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" onclick="selectFeeType('paid')" id="fee-btn-paid"
+                                class="tap-card p-3.5 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2.5 font-bold text-sm text-slate-800 select-none">
+                                <i class="fa-solid fa-coins text-amber-600"></i>
+                                <span>有料</span>
+                            </button>
+                            <button type="button" onclick="selectFeeType('exempt')" id="fee-btn-exempt"
+                                class="tap-card p-3.5 rounded-xl border-2 border-amber-300/90 bg-amber-50/55 hover:border-gym-500 hover:bg-gym-50/50 flex items-center justify-center gap-2.5 font-bold text-sm text-slate-800 select-none">
+                                <i class="fa-solid fa-shield-halved text-sky-600"></i>
+                                <span>免除</span>
+                            </button>
+                        </div>
+                        <p id="error-feetype" class="hidden mt-2 text-xs font-bold text-rose-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation"></i> 有料または免除を選択してください。
+                        </p>
+                    </div>
                 </div>
 
                 <!-- ステップ 5: 設備利用・備考（任意） -->
@@ -996,7 +996,7 @@
             { id: 'exercise', label: '体操・運動', emoji: '🤸' },
             { id: 'lessons', label: '習い事教室・学習塾', emoji: '✏️' },
             { id: 'cooking', label: '調理教室', emoji: '🍳' },
-            { id: 'hobby', label: '趣味教室・グループ講座', emoji: '🎨' },
+            { id: 'hobby', label: '趣味教室・習い事やお稽古', emoji: '🎨' },
             { id: 'meeting', label: '会議', emoji: '🗣️' },
             { id: 'workshop', label: 'ワークショップ', emoji: '🛠️' },
             { id: 'kominkan_event', label: '公民館事業', emoji: '🏛️' },
@@ -1651,6 +1651,10 @@
                 document.getElementById('error-group').classList.remove('hidden');
                 if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-group');
             }
+            if (!selectedPurpose || isNaN(participants) || participants < 1) {
+                document.getElementById('error-purpose').classList.remove('hidden');
+                if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-purpose');
+            }
             if (!selectedCategory) {
                 document.getElementById('error-category').classList.remove('hidden');
                 if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-category');
@@ -1658,10 +1662,6 @@
             if (!selectedFeeType) {
                 document.getElementById('error-feetype').classList.remove('hidden');
                 if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-category');
-            }
-            if (!selectedPurpose || isNaN(participants) || participants < 1) {
-                document.getElementById('error-purpose').classList.remove('hidden');
-                if (!firstInvalidEl) firstInvalidEl = document.getElementById('card-purpose');
             }
 
             if (firstInvalidEl) {

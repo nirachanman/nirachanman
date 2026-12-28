@@ -430,47 +430,40 @@
                     </div>
 
                     <div class="space-y-5">
-                        <!-- 上段：使用日 ＋ 時間帯クイック枠 -->
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                            <!-- 使用日 -->
-                            <div class="md:col-span-4">
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <label for="entry-date" class="text-xs font-bold text-slate-600">使用日</label>
-                                    <div class="flex gap-1.5">
-                                        <button type="button" onclick="setDateOffset(0)" class="px-2.5 py-0.5 text-xs font-semibold bg-gym-50 text-gym-700 hover:bg-gym-100 rounded-md border border-gym-200 transition-colors">今日</button>
-                                        <button type="button" onclick="setDateOffset(-1)" class="px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-md transition-colors">昨日</button>
-                                    </div>
+                        <!-- 上段：使用日（中央配置） -->
+                        <div class="max-w-lg mx-auto w-full">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="entry-date" class="text-xs font-bold text-slate-600">使用日</label>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="setDateOffset(0)" class="px-2.5 py-0.5 text-xs font-semibold bg-gym-50 text-gym-700 hover:bg-gym-100 rounded-md border border-gym-200 transition-colors">今日</button>
+                                    <button type="button" onclick="setDateOffset(-1)" class="px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-md transition-colors">昨日</button>
                                 </div>
-                                <input type="date" id="entry-date" required
-                                    class="w-full px-3.5 py-2.5 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
                             </div>
+                            <input type="date" id="entry-date" required
+                                class="w-full px-3.5 py-2.5 bg-gym-50/80 border-2 border-gym-400 rounded-xl text-slate-900 font-bold text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-gym-500/30 focus:border-gym-600 text-base">
+                        </div>
 
-                            <!-- 時間帯クイック枠 -->
-                            <div class="md:col-span-8">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                                    <label class="text-xs font-bold text-slate-600">時間帯クイック枠</label>
-                                    <span id="duration-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200">
-                                        利用時間: 3.0 時間
-                                    </span>
-                                </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <button type="button" onclick="applyTimeSlot('06:00', '09:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
-                                        <div class="text-xs font-bold text-amber-700 flex items-center justify-center gap-1"><i class="fa-solid fa-sun text-[10px]"></i>早朝枠</div>
-                                        <div class="text-[11px] text-slate-500">6:00〜9:00</div>
-                                    </button>
-                                    <button type="button" onclick="applyTimeSlot('09:00', '12:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
-                                        <div class="text-xs font-bold text-slate-800">午前枠</div>
-                                        <div class="text-[11px] text-slate-500">9:00〜12:00</div>
-                                    </button>
-                                    <button type="button" onclick="applyTimeSlot('13:00', '17:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
-                                        <div class="text-xs font-bold text-slate-800">午後枠</div>
-                                        <div class="text-[11px] text-slate-500">13:00〜17:00</div>
-                                    </button>
-                                    <button type="button" onclick="applyTimeSlot('18:00', '21:00', this)" class="time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
-                                        <div class="text-xs font-bold text-slate-800">夜間枠</div>
-                                        <div class="text-[11px] text-slate-500">18:00〜21:00</div>
-                                    </button>
-                                </div>
+                        <!-- 中段：時間帯クイック枠（全幅・3列） -->
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <label class="text-xs font-bold text-slate-600">時間帯クイック枠</label>
+                                <span id="duration-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200">
+                                    利用時間: 3.0 時間
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                                <button type="button" onclick="applyTimeSlot('09:00', '12:00', this)" class="time-slot-btn tap-card py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-gym-400 hover:bg-gym-50/50 text-center shadow-2xs">
+                                    <div class="text-xs sm:text-sm font-bold text-slate-800">午前枠</div>
+                                    <div class="text-[11px] sm:text-xs text-slate-500">9:00〜12:00</div>
+                                </button>
+                                <button type="button" onclick="applyTimeSlot('13:00', '17:00', this)" class="time-slot-btn tap-card py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-gym-400 hover:bg-gym-50/50 text-center shadow-2xs">
+                                    <div class="text-xs sm:text-sm font-bold text-slate-800">午後枠</div>
+                                    <div class="text-[11px] sm:text-xs text-slate-500">13:00〜17:00</div>
+                                </button>
+                                <button type="button" onclick="applyTimeSlot('18:00', '21:00', this)" class="time-slot-btn tap-card py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-gym-400 hover:bg-gym-50/50 text-center shadow-2xs">
+                                    <div class="text-xs sm:text-sm font-bold text-slate-800">夜間枠</div>
+                                    <div class="text-[11px] sm:text-xs text-slate-500">18:00〜21:00</div>
+                                </button>
                             </div>
                         </div>
 

@@ -421,10 +421,10 @@
                     </div>
 
                     <div class="space-y-5">
-                        <!-- 上段：使用日 ＋ 時間帯クイック枠 -->
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <!-- 上段：使用日 ＋ 時間帯クイック枠（上下2段） -->
+                        <div class="space-y-4">
                             <!-- 使用日 -->
-                            <div class="md:col-span-4">
+                            <div>
                                 <div class="flex items-center justify-between mb-1.5">
                                     <label for="entry-date" class="text-xs font-bold text-slate-600">使用日</label>
                                     <div class="flex gap-1.5">
@@ -437,14 +437,14 @@
                             </div>
 
                             <!-- 時間帯クイック枠 -->
-                            <div class="md:col-span-8">
+                            <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                                     <label class="text-xs font-bold text-slate-600">時間帯クイック枠</label>
                                     <span id="duration-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealbrand-50 text-tealbrand-700 border border-tealbrand-200">
                                         利用時間: 3.0 時間
                                     </span>
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <div class="grid grid-cols-3 gap-2">
                                     <button type="button" onclick="applyTimeSlot('06:00', '09:00', this)" class="hidden time-slot-btn tap-card py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-gym-400 hover:bg-gym-50/50 text-center">
                                         <div class="text-xs font-bold text-amber-700 flex items-center justify-center gap-1"><i class="fa-solid fa-sun text-[10px]"></i>早朝枠</div>
                                         <div class="text-[11px] text-slate-500">6:00〜9:00</div>

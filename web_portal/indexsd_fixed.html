@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Display - Echo Show 8</title>
+  <meta name="theme-color" content="#007bff">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #111622;
+      --card-sub: #192132;
+      --text: #eef2f6;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --border: #222d42;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* ピクセルシフト用ラッパー（焼き付き防止） */
+    #screenWrap {
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 270px 1fr 290px;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      transition: transform 1.2s ease, opacity 0.8s ease;
+    }
+    /* 夜間省電力モード（23:00〜06:00） */
+    body.night-mode #screenWrap {
+      opacity: 0.25;
+      filter: grayscale(40%);
+    }
+    body.night-mode .info-split,
+    body.night-mode .news-card,
+    body.night-mode .weather-hourly,
+    body.night-mode .weather-daily {
+      visibility: hidden;
+    }
+    .night-badge {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      right: 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      z-index: 10;
+    }
+    body.night-mode .night-badge { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    button {
+      background: var(--card-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    .night-badge { pointer-events: none; }
+    @media (max-width: 900px) {
+      html, body { height: auto; min-height: 100%; overflow: auto; }
+      #screenWrap {
+        min-height: 100vh; height: auto;
+        grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+        grid-template-rows: minmax(190px, auto) minmax(220px, auto) minmax(260px, auto);
+      }
+      #screenWrap > .card:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+      .info-split { grid-column: 1 / 3; grid-row: 2; min-height: 240px; }
+      .news-card { grid-column: 1 / 3; grid-row: 3; min-height: 260px; }
+    }
+    @media (max-width: 560px) {
+      #screenWrap { display: flex; flex-direction: column; }
+      .card { min-height: 190px; }
+      .info-split { display: flex; flex-direction: column; }
+      .info-split > .card { min-height: 220px; }
+      .news-card { min-height: 260px; }
+    }
+
+    /* 1. 時計 */
+    .clock-box { justify-content: center; align-items: center; text-align: center; position: relative; }
+    .clock-switch { position: absolute; top: 10px; right: 10px; display: flex; gap: 3px; }
+    .clock-digital .time { font-size: 3.1rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .clock-digital .date { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+    .clock-minimal .time { font-size: 3.9rem; font-weight: 200; letter-spacing: 0.04em; }
+    .clock-minimal .date { display: none; }
+    .analog-face {
+      width: 145px; height: 145px; border: 2px solid var(--muted); border-radius: 50%;
+      position: relative; margin: 14px auto 0;
+    }
+    .hand {
+      position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center;
+      background: var(--text); border-radius: 4px;
+    }
+    .hand.hour { width: 4px; height: 40px; margin-left: -2px; }
+    .hand.min { width: 3px; height: 56px; margin-left: -1.5px; }
+    .hand.sec { width: 1.5px; height: 62px; margin-left: -0.75px; background: var(--accent); }
+
+    /* 2. 天気（岩手県） */
+    #screenWrap > .card:nth-of-type(2) { grid-column: 1; grid-row: 2; }
+    .weather-now { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .weather-temp { font-size: 2rem; font-weight: 700; }
+    .weather-hourly { display: flex; gap: 5px; overflow-x: auto; font-size: 0.72rem; }
+    .w-pill {
+      background: var(--card-sub); border-radius: 8px; padding: 5px 6px;
+      text-align: center; min-width: 46px; flex-shrink: 0;
+    }
+    .weather-daily { margin-top: 6px; display: flex; flex-direction: column; overflow-y: auto; }
+    .w-day-row {
+      display: flex; justify-content: space-between; padding: 3px 4px;
+      border-bottom: 1px solid var(--border); font-size: 0.75rem;
+    }
+
+    /* 4. カレンダー＆Gmail（中央下） */
+    .info-split {
+      grid-column: 2; grid-row: 1 / 3; display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; padding: 0; background: transparent; border: none;
+    }
+    .list-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; }
+    .item-row { background: var(--card-sub); padding: 7px 9px; border-radius: 8px; }
+    .item-row .meta { font-size: 0.7rem; color: var(--accent); margin-bottom: 2px; }
+
+    /* 5. NHKニュース（右側縦長） */
+    .news-card { grid-column: 3; grid-row: 1 / 3; }
+    .news-item {
+      display: block; text-decoration: none; color: var(--text);
+      background: var(--card-sub); padding: 8px 10px; border-radius: 8px; line-height: 1.35;
+    }
+    .news-item .src { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div id="screenWrap">
+    <!-- 1. 時計 -->
+    <section class="card clock-box">
+      <div class="clock-switch">
+        <button onclick="setClockMode('digital')">デジタル</button>
+        <button onclick="setClockMode('analog')">アナログ</button>
+        <button onclick="setClockMode('minimal')">ミニマル</button>
+      </div>
+      <div id="clockDisplay"></div>
+    </section>
+
+    <!-- 2. 天気予報（岩手県） -->
+    <section class="card">
+      <div class="card-header">
+        <span>天気予報</span>
+        <span id="weatherLoc">岩手県（盛岡）</span>
+      </div>
+      <div class="weather-now">
+        <div class="weather-temp" id="wCurrentTemp">--°</div>
+        <div id="wCurrentDesc" style="color:var(--muted); font-size:0.85rem;">読込中...</div>
+      </div>
+      <div class="weather-hourly" id="wHourly"></div>
+      <div class="weather-daily" id="wDaily"></div>
+    </section>
+
+    <!-- 4. Googleカレンダー & Gmail -->
+    <div class="info-split">
+      <section class="card">
+        <div class="card-header"><span>今日の予定</span><button onclick="syncGAS()">更新</button></div>
+        <div class="list-scroll" id="calendarList"></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><span>受信メール</span><span style="font-size:0.7rem;">Gmail</span></div>
+        <div class="list-scroll" id="gmailList"></div>
+      </section>
+    </div>
+
+    <!-- 5. NHKニュース -->
+    <section class="card news-card">
+      <div class="card-header"><span>NHK ニュース</span><span id="syncStatus">待機中</span></div>
+      <div class="list-scroll" id="newsList"></div>
+    </section>
+  </div>
+
+  <div class="night-badge">省電力ナイトモード中（タップで一時解除）</div>
+
+  <script>
+
+"use strict";
+
+// 設定：必要に応じてGASのウェブアプリURLを設定してください。
+const CONFIG = {
+  lat: 39.7036,
+  lon: 141.1527,
+  locationName: "岩手県（盛岡）",
+  gasWebAppUrl: "https://script.google.com/macros/s/AKfycbzs1KjCKdJsXTUkFAddizqdIDM26FJiXwEd5JB0BR-W7YqI8_BCXQcXLJChTfqsqK5R/exec",
+  rssUrl: "https://news.web.nhk/n-data/conf/na/rss/cat0.xml",
+  nightStartHour: 23,
+  nightEndHour: 6
+};
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[ch]));
+
+// 焼き付き防止・夜間省電力
+let wakeOverrideUntil = 0;
+const screenWrap = $("screenWrap");
+function runBurnInAndPowerGuard() {
+  const now = new Date();
+  const dx = Math.floor(Math.random() * 9) - 4;
+  const dy = Math.floor(Math.random() * 9) - 4;
+  screenWrap.style.transform = `translate(${dx}px, ${dy}px)`;
+
+  const hour = now.getHours();
+  const isNight = hour >= CONFIG.nightStartHour || hour < CONFIG.nightEndHour;
+  document.body.classList.toggle("night-mode", isNight && Date.now() > wakeOverrideUntil);
+}
+document.addEventListener("pointerdown", () => {
+  if (document.body.classList.contains("night-mode")) {
+    wakeOverrideUntil = Date.now() + 5 * 60 * 1000;
+    document.body.classList.remove("night-mode");
+  }
+});
+runBurnInAndPowerGuard();
+setInterval(runBurnInAndPowerGuard, 60 * 1000);
+
+// 時計
+let clockMode = localStorage.getItem("sd_clock_mode") || "digital";
+if (!["digital", "analog", "minimal"].includes(clockMode)) clockMode = "digital";
+
+function setClockMode(mode) {
+  if (!["digital", "analog", "minimal"].includes(mode)) return;
+  clockMode = mode;
+  localStorage.setItem("sd_clock_mode", mode);
+  renderClock();
+}
+function renderClock() {
+  const now = new Date();
+  const el = $("clockDisplay");
+  if (clockMode === "analog") {
+    const second = now.getSeconds() * 6;
+    const minute = now.getMinutes() * 6 + now.getSeconds() * 0.1;
+    const hour = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+    el.className = "";
+    el.innerHTML = `<div class="analog-face" aria-label="アナログ時計">
+      <div class="hand hour" style="transform:rotate(${hour}deg)"></div>
+      <div class="hand min" style="transform:rotate(${minute}deg)"></div>
+      <div class="hand sec" style="transform:rotate(${second}deg)"></div>
+    </div>`;
+    return;
+  }
+  const time = now.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  const date = now.toLocaleDateString("ja-JP", {year:"numeric", month:"long", day:"numeric", weekday:"short"});
+  el.className = clockMode === "minimal" ? "clock-minimal" : "clock-digital";
+  el.innerHTML = `<div class="time">${time}</div><div class="date">${date}</div>`;
+}
+renderClock();
+setInterval(renderClock, 1000);
+
+// 天気予報（Open-Meteo）
+function wmoText(code) {
+  if (code === 0) return "快晴";
+  if ([1, 2, 3].includes(code)) return "晴れ/曇り";
+  if ([45, 48].includes(code)) return "霧";
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "雨";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "雪";
+  if ([95, 96, 99].includes(code)) return "雷雨";
+  return "不明";
+}
+async function loadWeather() {
+  $("weatherLoc").textContent = CONFIG.locationName;
+  try {
+    const params = new URLSearchParams({
+      latitude: String(CONFIG.lat),
+      longitude: String(CONFIG.lon),
+      current: "temperature_2m,weather_code",
+      hourly: "temperature_2m,weather_code",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min",
+      timezone: "Asia/Tokyo",
+      forecast_days: "5"
+    });
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    $("wCurrentTemp").textContent = `${Math.round(data.current.temperature_2m)}°`;
+    $("wCurrentDesc").textContent = wmoText(data.current.weather_code);
+
+    const now = new Date();
+    const localNow = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}T${String(now.getHours()).padStart(2,"0")}:00`;
+    let startIndex = data.hourly.time.findIndex(t => t >= localNow);
+    if (startIndex < 0) startIndex = 0;
+    const hourlyEl = $("wHourly");
+    hourlyEl.replaceChildren();
+    for (let i = startIndex; i < Math.min(startIndex + 8, data.hourly.time.length); i++) {
+      const pill = document.createElement("div");
+      pill.className = "w-pill";
+      const time = document.createElement("div");
+      time.textContent = data.hourly.time[i].slice(11, 16);
+      const temp = document.createElement("b");
+      temp.textContent = `${Math.round(data.hourly.temperature_2m[i])}°`;
+      pill.append(time, temp);
+      hourlyEl.appendChild(pill);
+    }
+
+    const dailyEl = $("wDaily");
+    dailyEl.replaceChildren();
+    data.daily.time.forEach((day, i) => {
+      const row = document.createElement("div");
+      row.className = "w-day-row";
+      const label = document.createElement("span");
+      label.textContent = `${day.slice(5).replace("-", "/")} (${wmoText(data.daily.weather_code[i])})`;
+      const range = document.createElement("span");
+      range.textContent = `${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°`;
+      row.append(label, range);
+      dailyEl.appendChild(row);
+    });
+  } catch (error) {
+    $("wCurrentDesc").textContent = "天気取得エラー";
+    console.error("天気取得エラー:", error);
+  }
+}
+loadWeather();
+setInterval(loadWeather, 30 * 60 * 1000);
+
+// GAS連携：予定・Gmail・NHK RSS
+function appendMessage(container, message, className = "item-row") {
+  const item = document.createElement("div");
+  item.className = className;
+  item.textContent = message;
+  container.appendChild(item);
+}
+async function syncGAS() {
+  const cal = $("calendarList");
+  const mail = $("gmailList");
+  const news = $("newsList");
+  const status = $("syncStatus");
+  if (!CONFIG.gasWebAppUrl.trim()) {
+    status.textContent = "GAS未設定";
+    cal.replaceChildren();
+    mail.replaceChildren();
+    news.replaceChildren();
+    appendMessage(cal, "GASのURLを設定すると今日の予定を表示します");
+    appendMessage(mail, "GASのURLを設定すると最新メールを表示します");
+    appendMessage(news, "GASのURLを設定するとNHKニュースを表示します", "news-item");
+    return;
+  }
+  status.textContent = "同期中...";
+  try {
+    const url = `${CONFIG.gasWebAppUrl}?rss=${encodeURIComponent(CONFIG.rssUrl)}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+
+    cal.replaceChildren();
+    (Array.isArray(data.events) ? data.events : []).forEach(event => {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = event.time || "";
+      const title = document.createElement("div");
+      title.textContent = event.title || "(タイトルなし)";
+      row.append(meta, title);
+      cal.appendChild(row);
+    });
+    if (!cal.childElementCount) appendMessage(cal, "今日の予定はありません");
+
+    mail.replaceChildren();
+    (Array.isArray(data.emails) ? data.emails : []).forEach(email => {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      const from = document.createElement("div");
+      from.className = "meta";
+      from.textContent = email.from || "";
+      const subject = document.createElement("div");
+      subject.textContent = email.subject || "(件名なし)";
+      row.append(from, subject);
+      mail.appendChild(row);
+    });
+    if (!mail.childElementCount) appendMessage(mail, "新着メールはありません");
+
+    news.replaceChildren();
+    (Array.isArray(data.news) ? data.news : []).forEach(article => {
+      const link = document.createElement("a");
+      link.className = "news-item";
+      const safeUrl = (() => {
+        try {
+          const parsed = new URL(article.link);
+          return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
+        } catch { return ""; }
+      })();
+      if (safeUrl) {
+        link.href = safeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      link.append(document.createTextNode(article.title || "(タイトルなし)"));
+      const source = document.createElement("div");
+      source.className = "src";
+      source.textContent = article.pubDate || "NHK";
+      link.appendChild(source);
+      news.appendChild(link);
+    });
+    if (!news.childElementCount) appendMessage(news, "ニュースはありません", "news-item");
+    status.textContent = `更新 ${new Date().toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit"})}`;
+  } catch (error) {
+    status.textContent = "取得エラー";
+    console.error("GAS同期エラー:", error);
+  }
+}
+syncGAS();
+setInterval(syncGAS, 10 * 60 * 1000);
+</script>
+</body>
+</html>

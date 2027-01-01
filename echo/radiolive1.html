@@ -46,20 +46,20 @@
 
         .player-card {
             background: var(--deep-navy);
-            width: 97vw;
-            height: 94vh;
-            height: 94dvh;
-            padding: 18px 26px;
+            width: 97.5vw;
+            height: 94.5vh;
+            height: 94.5dvh;
+            padding: 18px 24px;
             border-radius: 22px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
             border: 2px solid var(--border-blue);
             display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 24px;
+            grid-template-columns: 1.22fr 0.96fr;
+            gap: 22px;
             align-items: center;
         }
 
-        /* 左カラム：時計・天気専用エリア */
+        /* 左カラム：時計・天気専用エリア（余白を活かして大型化） */
         .left-panel {
             display: flex;
             flex-direction: column;
@@ -67,30 +67,31 @@
             height: 100%;
             padding-right: 22px;
             border-right: 2px solid rgba(59, 77, 107, 0.7);
-            gap: 12px;
+            gap: 14px;
         }
 
         .live-clock {
             display: flex;
             flex-direction: column;
             justify-content: center;
+            padding: 4px 2px;
         }
 
         /* 日付・時刻を大きく視認性高く設定 */
         .clock-date {
             color: var(--date-color);
-            font-size: 2.65rem;
+            font-size: 2.95rem;
             font-weight: 800;
             letter-spacing: 0.03rem;
             line-height: 1.1;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
 
         .clock-time {
-            font-size: 5.5rem;
-            line-height: 1.0;
+            font-size: 6.3rem;
+            line-height: 0.98;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
@@ -99,7 +100,7 @@
 
         .clock-hm {
             color: var(--time-color);
-            text-shadow: 0 0 22px rgba(253, 224, 71, 0.28);
+            text-shadow: 0 0 24px rgba(253, 224, 71, 0.3);
         }
 
         .clock-colon {
@@ -113,25 +114,27 @@
         }
 
         .weather-section {
+            flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            background: rgba(11, 17, 32, 0.72);
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(11, 17, 32, 0.74);
             border: 1.5px solid var(--border-blue);
             border-radius: 18px;
-            padding: 14px 16px;
+            padding: 16px 18px;
         }
 
         .weather-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .weather-location {
-            font-size: 1.05rem;
+            font-size: 1.25rem;
             font-weight: 700;
             color: var(--soft-blue);
         }
@@ -139,24 +142,24 @@
         .weather-meta {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         .weather-updated {
-            font-size: 0.9rem;
+            font-size: 1.05rem;
             font-weight: 600;
             color: var(--soft-blue);
             font-variant-numeric: tabular-nums;
         }
 
         .weather-refresh-btn {
-            font-size: 0.85rem;
+            font-size: 0.98rem;
             font-weight: 700;
             color: var(--highlight-blue);
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.55);
-            border-radius: 8px;
-            padding: 3px 9px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1.2px solid rgba(56, 189, 248, 0.65);
+            border-radius: 9px;
+            padding: 4px 12px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -171,46 +174,49 @@
             justify-content: space-between;
             gap: 14px;
             flex-wrap: wrap;
+            padding: 4px 0;
         }
 
         .weather-current-main {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
         }
 
         .weather-icon {
-            font-size: 2.6rem;
+            font-size: 3.2rem;
             line-height: 1;
             flex-shrink: 0;
         }
 
         .weather-desc {
-            font-size: 1.5rem;
-            font-weight: 700;
+            font-size: 1.85rem;
+            font-weight: 800;
             color: var(--white-blue);
+            line-height: 1.15;
         }
 
         .weather-temp {
             color: var(--highlight-blue);
-            font-size: 2rem;
+            font-size: 2.45rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
+            line-height: 1.1;
         }
 
         .weather-metrics {
             display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
         }
 
         .metric-chip {
-            background: rgba(22, 32, 50, 0.95);
-            border: 1px solid var(--border-blue);
-            border-radius: 10px;
-            padding: 6px 11px;
-            font-size: 1.05rem;
+            background: rgba(22, 32, 50, 0.96);
+            border: 1.2px solid var(--border-blue);
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 1.22rem;
             font-weight: 700;
             color: var(--date-color);
             font-variant-numeric: tabular-nums;
@@ -220,43 +226,45 @@
         .forecast-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
+            gap: 10px;
+            margin-top: 2px;
         }
 
         .forecast-card {
-            background: rgba(22, 32, 50, 0.88);
-            border: 1px solid rgba(59, 77, 107, 0.85);
-            border-radius: 12px;
-            padding: 8px 6px;
+            background: rgba(22, 32, 50, 0.9);
+            border: 1.2px solid rgba(59, 77, 107, 0.9);
+            border-radius: 14px;
+            padding: 12px 6px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            justify-content: space-between;
+            gap: 6px;
             text-align: center;
             font-variant-numeric: tabular-nums;
         }
 
         .forecast-day {
-            font-size: 0.92rem;
-            font-weight: 700;
+            font-size: 1.08rem;
+            font-weight: 800;
             color: var(--date-color);
             white-space: nowrap;
         }
 
         .forecast-icon {
-            font-size: 1.55rem;
+            font-size: 2.05rem;
             line-height: 1.1;
         }
 
         .forecast-pop {
-            font-size: 0.88rem;
-            font-weight: 700;
+            font-size: 1.06rem;
+            font-weight: 800;
             color: var(--pop-blue);
             white-space: nowrap;
         }
 
         .forecast-temps {
-            font-size: 0.86rem;
+            font-size: 1.04rem;
             font-weight: 700;
             color: var(--soft-blue);
             white-space: nowrap;
@@ -440,7 +448,7 @@
             border: 2px solid var(--border-blue);
             border-radius: 16px;
             color: var(--white-blue);
-            font-size: 1.32rem;
+            font-size: 1.28rem;
             font-weight: 700;
             outline: none;
             cursor: pointer;
@@ -469,7 +477,7 @@
             border: 2px solid var(--border-blue);
             border-radius: 16px;
             color: var(--soft-blue);
-            font-size: 1.3rem;
+            font-size: 1.28rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
@@ -506,7 +514,7 @@
             background: rgba(253, 224, 71, 0.14);
             border: 1.5px solid rgba(253, 224, 71, 0.65);
             color: var(--time-color);
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 700;
             letter-spacing: 0.03rem;
         }
@@ -567,14 +575,14 @@
 
         .play-toggle-btn {
             flex-shrink: 0;
-            min-width: 146px;
+            min-width: 142px;
             height: 60px;
             padding: 0 18px;
             border-radius: 14px;
             border: 2px solid var(--highlight-blue);
             background-color: rgba(56, 189, 248, 0.16);
             color: var(--highlight-blue);
-            font-size: 1.3rem;
+            font-size: 1.28rem;
             font-weight: 700;
             letter-spacing: 0.05rem;
             cursor: pointer;
@@ -618,72 +626,76 @@
                 height: 96dvh;
                 padding: 10px 14px;
                 border-radius: 16px;
-                grid-template-columns: 1.15fr 1fr;
+                grid-template-columns: 1.22fr 0.96fr;
                 gap: 14px;
             }
 
             .left-panel {
                 padding-right: 12px;
-                gap: 6px;
+                gap: 8px;
             }
 
             .clock-date {
-                font-size: 1.65rem;
-                margin-bottom: 1px;
+                font-size: 1.9rem;
+                margin-bottom: 2px;
             }
 
             .clock-time {
-                font-size: 3.35rem;
+                font-size: 3.85rem;
             }
 
             .weather-section {
-                padding: 8px 10px;
+                padding: 10px 12px;
                 border-radius: 12px;
-                gap: 6px;
+                gap: 8px;
             }
 
             .weather-location, .weather-updated {
-                font-size: 0.78rem;
+                font-size: 0.88rem;
             }
 
             .weather-refresh-btn {
-                font-size: 0.74rem;
-                padding: 2px 7px;
+                font-size: 0.8rem;
+                padding: 2px 8px;
             }
 
             .weather-icon {
-                font-size: 1.75rem;
+                font-size: 2.1rem;
             }
 
             .weather-desc {
-                font-size: 1.05rem;
+                font-size: 1.22rem;
             }
 
             .weather-temp {
-                font-size: 1.25rem;
+                font-size: 1.5rem;
+            }
+
+            .weather-metrics {
+                gap: 5px;
             }
 
             .metric-chip {
-                font-size: 0.8rem;
-                padding: 3px 7px;
+                font-size: 0.9rem;
+                padding: 4px 9px;
             }
 
             .forecast-grid {
-                gap: 4px;
+                gap: 6px;
             }
 
             .forecast-card {
-                padding: 5px 3px;
-                border-radius: 8px;
-                gap: 2px;
+                padding: 7px 4px;
+                border-radius: 10px;
+                gap: 3px;
             }
 
             .forecast-day, .forecast-pop, .forecast-temps {
-                font-size: 0.72rem;
+                font-size: 0.82rem;
             }
 
             .forecast-icon {
-                font-size: 1.15rem;
+                font-size: 1.38rem;
             }
 
             h1 {
@@ -768,10 +780,14 @@
                 padding-bottom: 18px;
             }
             .clock-date {
-                font-size: 2rem;
+                font-size: 2.1rem;
             }
             .clock-time {
-                font-size: 3.6rem;
+                font-size: 3.9rem;
+            }
+            .weather-metrics {
+                flex-direction: row;
+                align-items: center;
             }
             .forecast-grid {
                 grid-template-columns: repeat(3, 1fr);
